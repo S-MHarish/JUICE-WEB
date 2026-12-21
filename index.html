@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CORA — Real fruit smoothies</title>
+  <style>
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('./fonts/poppins-500.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('./fonts/poppins-600.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Poppins';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./fonts/poppins-700.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Baloo 2';
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url('./fonts/baloo2-800.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Bodoni Moda';
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: swap;
+      src: url('./fonts/bodoni-moda.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('./fonts/inter.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --u: 1px;
+      --fy: 0px;
+      --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+      --H: 100vh;
+      --su: min(calc(100vw / 1440), calc(var(--H) / 635));
+
+      --night: #1e0708;
+      --textL: #F8EEE6;
+      --textD: #2A0E0C;
+    }
+
+    html.is-mobile {
+      --n: 1px;
+    }
+
+    html.pt {
+      --su: min(calc(100vw / 390), calc(var(--H) / 700));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+    }
+
+    body {
+      background: #1e0708;
+      font-family: 'Poppins', system-ui, sans-serif;
+      color: #FFFFFF;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: pan-y;
+    }
+
+    /* ============================================================
+       PART A: CORA SLIDER HERO (unchanged)
+       ============================================================ */
+    .slider-section {
+      position: relative;
+      width: 100%;
+      height: var(--H);
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      z-index: 0;
+    }
+
+    .slide.is-active {
+      display: block;
+      z-index: 2;
+    }
+
+    .slide.is-incoming {
+      display: block;
+      z-index: 1;
+    }
+
+    .frame {
+      position: absolute;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      left: calc(50% - 720 * var(--u));
+      top: calc(50% - 450 * var(--u) + var(--fy));
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .word {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      color: #FFFFFF;
+      margin: 0;
+      text-align: center;
+    }
+
+    .floor-shadow {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(60, 40, 80, 0.22), transparent);
+      filter: blur(calc(4 * var(--u)));
+    }
+
+    .bottle {
+      position: absolute;
+    }
+
+    .piece {
+      position: absolute;
+    }
+
+    .piece.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .piece-inner {
+      width: 100%;
+      height: 100%;
+      animation: bob var(--bob-dur, 4s) ease-in-out var(--bob-delay, 0s) infinite alternate;
+    }
+
+    .layer-corner {
+      filter: blur(calc(9 * var(--u)));
+    }
+
+    @keyframes bob {
+      from {
+        transform: translateY(calc(-7 * var(--u))) rotate(calc(var(--rot, 0deg) - 3deg));
+      }
+      to {
+        transform: translateY(calc(7 * var(--u))) rotate(calc(var(--rot, 0deg) + 3deg));
+      }
+    }
+
+    /* CORA Fixed Nav */
+    .ui {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .ui a,
+    .ui button,
+    .slider-controls a,
+    .slider-controls button {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 0;
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+      transition: color 0.35s ease;
+    }
+
+    .ui-shadow {
+      text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+    }
+
+    body.light-nav .ui a,
+    body.light-nav .ui button,
+    body.light-nav .ui .sep {
+      color: var(--textD);
+      text-shadow: none;
+    }
+
+    body.light-nav .tab-underline {
+      background: var(--textD);
+      box-shadow: none;
+    }
+
+    .header {
+      position: absolute;
+      left: calc(50 * var(--n));
+      right: calc(50 * var(--n));
+      top: calc(26 * var(--n));
+      height: calc(50 * var(--n));
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Baloo 2', system-ui, sans-serif !important;
+      font-weight: 800 !important;
+      font-size: calc(51 * var(--n)) !important;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .tabs {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(88 * var(--n));
+      font-weight: 500;
+      font-size: calc(21 * var(--n));
+    }
+
+    .tab {
+      padding: calc(6 * var(--n)) 0 !important;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tab-underline {
+      position: absolute;
+      left: 0;
+      bottom: calc(-2 * var(--n));
+      height: 2px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), width 0.6s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.35s ease;
+    }
+
+    .account {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--n));
+      font-weight: 500;
+      font-size: calc(21 * var(--n));
+      white-space: nowrap;
+    }
+
+    .account .sep {
+      opacity: 0.9;
+      transition: color 0.35s ease;
+    }
+
+    .slider-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .shop-now {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(36 * var(--n));
+      font-weight: 600 !important;
+      font-size: calc(21 * var(--n)) !important;
+      letter-spacing: 0.2em;
+      padding: calc(10 * var(--n)) calc(16 * var(--n)) !important;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .arrow {
+      position: absolute;
+      bottom: calc(30 * var(--n));
+      width: calc(52 * var(--n));
+      height: calc(52 * var(--n));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-prev {
+      left: calc(36 * var(--n));
+    }
+
+    .arrow-next {
+      right: calc(36 * var(--n));
+    }
+
+    .arrow svg {
+      width: calc(28 * var(--n));
+      height: calc(28 * var(--n));
+      display: block;
+      filter: drop-shadow(0 1px 6px rgba(90, 70, 40, 0.18));
+    }
+
+    .is-intro-hidden {
+      opacity: 0;
+    }
+
+    html.is-mobile .header {
+      left: 20px;
+      right: 20px;
+      top: 16px;
+      height: 40px;
+    }
+
+    html.is-mobile .logo {
+      font-size: 34px !important;
+    }
+
+    html.is-mobile .account {
+      gap: 10px;
+      font-size: 15px;
+    }
+
+    html.is-mobile .tabs {
+      top: 52px;
+      gap: 22px;
+      font-size: 15px;
+    }
+
+    html.is-mobile .shop-now {
+      font-size: 15px !important;
+      bottom: 22px;
+      padding: 10px 16px !important;
+    }
+
+    html.is-mobile .arrow {
+      width: 48px;
+      height: 48px;
+      bottom: 12px;
+    }
+
+    html.is-mobile .arrow-prev {
+      left: 8px;
+    }
+
+    html.is-mobile .arrow-next {
+      right: 8px;
+    }
+
+    html.is-mobile .arrow svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* ============================================================
+       PART B: STRAWBERRY STORY (pinned 300vh: 360 berry -> melt -> bottle fill)
+       ============================================================ */
+    .strawberry-section {
+      position: relative;
+      width: 100%;
+      height: calc(3 * var(--H));
+      background: #F2AFC0;
+    }
+
+    .strawberry-stage {
+      position: sticky;
+      top: 0;
+      height: var(--H);
+      background: #F2AFC0;
+      overflow: hidden;
+    }
+
+    #pour-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    #stream-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      display: block;
+    }
+
+    .still-strawberry-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      perspective: 1200px;
+    }
+
+    #still-strawberry {
+      position: absolute;
+      background-image: url('./strawberry-cora.png');
+      background-repeat: no-repeat;
+      transform-style: preserve-3d;
+      transform-origin: 50% 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .bottle-unit {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      height: min(calc(var(--H) * 0.60), calc(300 * var(--u) * 987 / 402));
+      width: calc(min(calc(var(--H) * 0.60), calc(300 * var(--u) * 987 / 402)) * 402 / 987);
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Juice canvas below bottle image */
+    #juice-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Bottle image always on top */
+    .bottle-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    html.pt .bottle-unit {
+      height: min(calc(var(--H) * 0.52), calc(56vw * 987 / 402));
+      width: calc(min(calc(var(--H) * 0.52), calc(56vw * 987 / 402)) * 402 / 987);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .piece-inner {
+        animation: none !important;
+        transform: rotate(var(--rot, 0deg));
+      }
+      .tab-underline,
+      .ui a,
+      .ui button,
+      .ui .sep {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CORA Fixed Nav -->
+  <div class="ui" id="ui">
+    <header class="header">
+      <a href="#" class="logo is-intro-hidden" id="ui-logo">CORA</a>
+      <nav class="tabs is-intro-hidden" id="ui-tabs" aria-label="Flavour selection">
+        <button type="button" class="tab" data-index="0" aria-current="true">Berry</button>
+        <button type="button" class="tab" data-index="1">Kiwi</button>
+        <button type="button" class="tab" data-index="2">Banana</button>
+        <button type="button" class="tab" data-index="3">Strawberry</button>
+        <div class="tab-underline" id="tab-underline" aria-hidden="true"></div>
+      </nav>
+      <div class="account is-intro-hidden" id="ui-account">
+        <a href="#cart">Cart</a>
+        <span class="sep ui-shadow" aria-hidden="true">|</span>
+        <a href="#register">Register</a>
+      </div>
+    </header>
+  </div>
+
+  <!-- 1. CORA SLIDER (unchanged) -->
+  <section class="slider-section" id="slider-section" aria-label="CORA smoothie flavours">
+    <main class="stage" id="stage"></main>
+    <div class="slider-controls">
+      <button type="button" class="arrow arrow-prev is-intro-hidden" id="btn-prev" aria-label="Previous flavour">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M24 14H4 M12 6l-8 8 8 8" />
+        </svg>
+      </button>
+
+      <a href="#shop" class="shop-now is-intro-hidden" id="ui-shop">SHOP NOW</a>
+
+      <button type="button" class="arrow arrow-next is-intro-hidden" id="btn-next" aria-label="Next flavour">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14h20 M16 6l8 8-8 8" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. STRAWBERRY STORY (pinned 300vh: 360 berry -> melt -> bottle fill) -->
+  <section class="strawberry-section" id="strawberry-section" aria-label="Strawberry">
+    <div class="strawberry-stage">
+      <canvas id="pour-canvas"></canvas>
+      <canvas id="stream-canvas"></canvas>
+
+      <div class="still-strawberry-wrap" aria-hidden="true">
+        <div id="still-strawberry"></div>
+      </div>
+
+      <div class="bottle-unit" id="bottle-unit">
+        <canvas id="juice-canvas" width="402" height="987"></canvas>
+        <img class="bottle-img" src="./empty-bottle.png" alt="CORA Strawberry bottle">
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+
+      /* ============================================================
+         PART A: CORA SLIDER (unchanged)
+         ============================================================ */
+      const FLAVOURS = [
+        {
+          name: 'Berry',
+          bg: '#C2B0DC',
+          sheet: './berry-cora.png',
+          items: [
+            [233, 60, 598, 917],
+            [1209, 272, 569, 573],
+            [265, 1230, 579, 572],
+            [1192, 1192, 626, 641]
+          ],
+          bottle: { x: 518, y: 138, w: 372 },
+          pieces: [
+            { item: 2, x: 383, y: 178, w: 104, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 3, x: 960, y: 232, w: 118, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 1, x: 295, y: 478, w: 129, rot: -8, mirror: false, layer: 'fruit' },
+            { item: 1, x: 1247, y: 455, w: 123, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 968, y: 590, w: 110, rot: 30, mirror: false, layer: 'fruit' },
+            { item: 1, x: -15, y: 590, w: 255, rot: 0, mirror: false, layer: 'corner' },
+            { item: 3, x: 1282, y: 40, w: 200, rot: 0, mirror: false, layer: 'corner' }
+          ]
+        },
+        {
+          name: 'Kiwi',
+          bg: '#B4D58A',
+          sheet: './kiwi-cora.png',
+          items: [
+            [217, 90, 610, 874],
+            [1204, 257, 619, 601],
+            [250, 1197, 619, 522],
+            [1200, 1186, 633, 650]
+          ],
+          bottle: { x: 504, y: 135, w: 403 },
+          pieces: [
+            { item: 2, x: 376, y: 170, w: 144, rot: -150, mirror: true, layer: 'fruit' },
+            { item: 3, x: 960, y: 228, w: 152, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 1, x: 303, y: 460, w: 168, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 1187, y: 462, w: 148, rot: -25, mirror: false, layer: 'fruit' },
+            { item: 2, x: 946, y: 606, w: 150, rot: 10, mirror: true, layer: 'fruit' },
+            { item: 1, x: -10, y: 575, w: 260, rot: 0, mirror: false, layer: 'corner' },
+            { item: 3, x: 1285, y: 30, w: 200, rot: 0, mirror: false, layer: 'corner' }
+          ]
+        },
+        {
+          name: 'Banana',
+          bg: '#F3DA8A',
+          sheet: './banana-cora.png',
+          items: [
+            [194, 76, 579, 873],
+            [1205, 228, 596, 597],
+            [230, 1181, 624, 648],
+            [1193, 1182, 646, 659]
+          ],
+          bottle: { x: 512, y: 135, w: 383 },
+          pieces: [
+            { item: 1, x: 387, y: 147, w: 123, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 970, y: 223, w: 136, rot: -10, mirror: true, layer: 'fruit' },
+            { item: 3, x: 298, y: 483, w: 132, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 1245, y: 462, w: 150, rot: 20, mirror: false, layer: 'fruit' },
+            { item: 3, x: 950, y: 582, w: 130, rot: -12, mirror: false, layer: 'fruit' },
+            { item: 3, x: 0, y: 585, w: 235, rot: 0, mirror: false, layer: 'corner' },
+            { item: 1, x: 1280, y: 30, w: 190, rot: 0, mirror: false, layer: 'corner' }
+          ]
+        },
+        {
+          name: 'Strawberry',
+          bg: '#F2AFC0',
+          sheet: './strawberry-cora.png',
+          items: [
+            [226, 88, 594, 887],
+            [1190, 216, 561, 653],
+            [257, 1168, 604, 662],
+            [1240, 1169, 632, 686]
+          ],
+          bottle: { x: 512, y: 135, w: 386 },
+          pieces: [
+            { item: 1, x: 372, y: 142, w: 128, rot: 0, mirror: false, layer: 'fruit' },
+            { item: 2, x: 955, y: 225, w: 117, rot: 20, mirror: false, layer: 'fruit' },
+            { item: 3, x: 290, y: 455, w: 140, rot: -10, mirror: false, layer: 'fruit' },
+            { item: 3, x: 1250, y: 432, w: 135, rot: 15, mirror: false, layer: 'fruit' },
+            { item: 2, x: 962, y: 558, w: 146, rot: -15, mirror: false, layer: 'fruit' },
+            { item: 1, x: -10, y: 555, w: 245, rot: 0, mirror: false, layer: 'corner' },
+            { item: 1, x: 1285, y: 35, w: 200, rot: 20, mirror: false, layer: 'corner' }
+          ]
+        }
+      ];
+
+      const SHADOWS = [
+        { cx: 345, cy: 650, w: 170, h: 24 },
+        { cx: 720, cy: 708, w: 320, h: 30 },
+        { cx: 1318, cy: 638, w: 160, h: 22 },
+        { cx: 1045, cy: 760, w: 150, h: 22 }
+      ];
+
+      const COVER_TABLE = [
+        [0, 0], [0.031, 0.006], [0.134, 0.012], [0.206, 0.023],
+        [0.278, 0.047], [0.34, 0.07], [0.412, 0.105], [0.485, 0.158],
+        [0.546, 0.246], [0.583, 0.55], [0.62, 0.825], [0.69, 0.9],
+        [0.79, 0.94], [0.85, 0.956], [0.93, 0.975], [1, 1]
+      ];
+
+      const PARALLAX_FACTORS = {
+        word: 0.40,
+        shadow: 0.30,
+        bottle: 0.15,
+        fruit: 0.55,
+        corner: 0.75
+      };
+
+      const WIPE_DURATION = 970;
+      const AUTOPLAY_INTERVAL = 2600;
+      const INTERACTION_PAUSE = 6000;
+      const STRAWBERRY_INDEX = 3;
+
+      const stage = document.getElementById('stage');
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const tabUnderline = document.getElementById('tab-underline');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const uiLogo = document.getElementById('ui-logo');
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      const slideRecords = [];
+      let currentIndex = 0;
+      let isTransitioning = false;
+      let currentU = 1;
+      let isMobileMode = false;
+      let lastInteractionTime = 0;
+      let introAnimations = [];
+      let introDone = false;
+
+      let stableH = window.innerHeight;
+      let lastW = window.innerWidth;
+
+      function applyCropStyle(el, sheet, box, targetW) {
+        const [bx, by, bw, bh] = box;
+        const s = targetW / bw;
+        const h = bh * s;
+        const bgSize = 2048 * s;
+        const bgX = -bx * s;
+        const bgY = -by * s;
+
+        el.style.width = `calc(${targetW} * var(--u))`;
+        el.style.height = `calc(${h.toFixed(4)} * var(--u))`;
+        el.style.backgroundImage = `url("${sheet}")`;
+        el.style.backgroundSize = `calc(${bgSize.toFixed(4)} * var(--u)) calc(${bgSize.toFixed(4)} * var(--u))`;
+        el.style.backgroundPosition = `calc(${bgX.toFixed(4)} * var(--u)) calc(${bgY.toFixed(4)} * var(--u))`;
+        el.style.backgroundRepeat = 'no-repeat';
+      }
+
+      function buildSlides() {
+        FLAVOURS.forEach((flavour, idx) => {
+          const section = document.createElement('section');
+          section.className = 'slide' + (idx === 0 ? ' is-active' : '');
+          section.style.backgroundColor = flavour.bg;
+          section.setAttribute('aria-label', flavour.name);
+          section.setAttribute('aria-hidden', idx === 0 ? 'false' : 'true');
+
+          const frame = document.createElement('div');
+          frame.className = 'frame';
+
+          const layerWord = document.createElement('div');
+          layerWord.className = 'layer layer-word';
+          const wordEl = document.createElement('h1');
+          wordEl.className = 'word';
+          wordEl.textContent = flavour.name;
+          layerWord.appendChild(wordEl);
+
+          const layerShadow = document.createElement('div');
+          layerShadow.className = 'layer layer-shadow';
+          SHADOWS.forEach((sh) => {
+            const shEl = document.createElement('div');
+            shEl.className = 'floor-shadow';
+            shEl.style.left = `calc(${sh.cx - sh.w / 2} * var(--u))`;
+            shEl.style.top = `calc(${sh.cy - sh.h / 2} * var(--u))`;
+            shEl.style.width = `calc(${sh.w} * var(--u))`;
+            shEl.style.height = `calc(${sh.h} * var(--u))`;
+            layerShadow.appendChild(shEl);
+          });
+
+          const layerBottle = document.createElement('div');
+          layerBottle.className = 'layer layer-bottle';
+          const bottleEl = document.createElement('div');
+          bottleEl.className = 'bottle';
+          bottleEl.style.left = `calc(${flavour.bottle.x} * var(--u))`;
+          bottleEl.style.top = `calc(${flavour.bottle.y} * var(--u))`;
+          applyCropStyle(bottleEl, flavour.sheet, flavour.items[0], flavour.bottle.w);
+          layerBottle.appendChild(bottleEl);
+
+          const layerFruit = document.createElement('div');
+          layerFruit.className = 'layer layer-fruit';
+
+          const layerCorner = document.createElement('div');
+          layerCorner.className = 'layer layer-corner';
+
+          flavour.pieces.forEach((p) => {
+            const outer = document.createElement('div');
+            outer.className = 'piece' + (p.mirror ? ' is-mirrored' : '');
+            outer.style.left = `calc(${p.x} * var(--u))`;
+            outer.style.top = `calc(${p.y} * var(--u))`;
+
+            const box = flavour.items[p.item];
+            const s = p.w / box[2];
+            const h = box[3] * s;
+            outer.style.width = `calc(${p.w} * var(--u))`;
+            outer.style.height = `calc(${h.toFixed(4)} * var(--u))`;
+
+            const inner = document.createElement('div');
+            inner.className = 'piece-inner';
+            applyCropStyle(inner, flavour.sheet, box, p.w);
+            inner.style.width = '100%';
+            inner.style.height = '100%';
+
+            const dur = (3.2 + Math.random() * 1.8).toFixed(3);
+            const delay = (-Math.random() * 4.0).toFixed(3);
+            inner.style.setProperty('--rot', `${p.rot}deg`);
+            inner.style.setProperty('--bob-dur', `${dur}s`);
+            inner.style.setProperty('--bob-delay', `${delay}s`);
+
+            outer.appendChild(inner);
+            if (p.layer === 'corner') {
+              layerCorner.appendChild(outer);
+            } else {
+              layerFruit.appendChild(outer);
+            }
+          });
+
+          frame.appendChild(layerWord);
+          frame.appendChild(layerShadow);
+          frame.appendChild(layerBottle);
+          frame.appendChild(layerFruit);
+          frame.appendChild(layerCorner);
+          section.appendChild(frame);
+          stage.appendChild(section);
+
+          slideRecords.push({
+            section,
+            frame,
+            wordEl,
+            layers: {
+              word: layerWord,
+              shadow: layerShadow,
+              bottle: layerBottle,
+              fruit: layerFruit,
+              corner: layerCorner
+            }
+          });
+        });
+      }
+
+      function measureInkWidthAt100(word, letterSpacingEm) {
+        measureCtx.font = '700 100px Poppins, system-ui, sans-serif';
+        if ('letterSpacing' in measureCtx) {
+          measureCtx.letterSpacing = `${letterSpacingEm * 100}px`;
+        }
+        const m = measureCtx.measureText(word);
+        let width = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+        if (!Number.isFinite(width) || width <= 0) {
+          width = m.width;
+        }
+        return width;
+      }
+
+      function layoutWords() {
+        const vw = window.innerWidth;
+        const maxDefaultWidth = isMobileMode
+          ? Math.min(1440, vw / currentU) * 0.92
+          : 1330;
+        const targetTightWidth = isMobileMode
+          ? Math.min(1440, vw / currentU) * 0.92
+          : 1400;
+
+        FLAVOURS.forEach((flavour, i) => {
+          const wordEl = slideRecords[i].wordEl;
+          const inkDefault100 = measureInkWidthAt100(flavour.name, 0.005);
+          const widthAt445 = inkDefault100 * 4.45;
+
+          let F = 445;
+          let letterSpacing = '0.005em';
+
+          if (widthAt445 > maxDefaultWidth) {
+            letterSpacing = '-0.035em';
+            const inkTight100 = measureInkWidthAt100(flavour.name, -0.035);
+            F = Math.min(445, (targetTightWidth * 100) / inkTight100);
+          }
+
+          const baseline = 403.5 + (0.698 * F) / 2;
+          const top = baseline - 0.85 * F;
+
+          wordEl.style.fontSize = `calc(${F.toFixed(4)} * var(--u))`;
+          wordEl.style.top = `calc(${top.toFixed(4)} * var(--u))`;
+          wordEl.style.letterSpacing = letterSpacing;
+        });
+      }
+
+      function updateUnderline(index) {
+        const activeTab = tabs[index];
+        if (!activeTab) return;
+        tabUnderline.style.width = `${activeTab.offsetWidth}px`;
+        tabUnderline.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+      }
+
+      function updateScaleAndLayout() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        isMobileMode = vw <= 820 || vh > vw;
+
+        const isPortraitStory = vw <= 820 || (vh > vw && vw <= 1100);
+        if (!isPortraitStory || vw !== lastW || Math.abs(vh - stableH) > 120) {
+          stableH = vh;
+          lastW = vw;
+        }
+
+        document.documentElement.classList.toggle('is-mobile', isMobileMode);
+        document.documentElement.classList.toggle('pt', isPortraitStory);
+        document.documentElement.style.setProperty('--H', `${stableH}px`);
+
+        let u;
+        let fy = 0;
+        if (isMobileMode) {
+          u = Math.max(0.1, Math.min(vw / 640, (vh - 200) / 620));
+          fy = 8;
+        } else {
+          u = Math.min(vw / 1440, vh / 900);
+          fy = 0;
+        }
+
+        currentU = u;
+        document.documentElement.style.setProperty('--u', `${u}px`);
+        document.documentElement.style.setProperty('--fy', `${fy}px`);
+
+        layoutWords();
+        updateUnderline(currentIndex);
+      }
+
+      function cover(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        for (let i = 0; i < COVER_TABLE.length - 1; i++) {
+          const [t0, c0] = COVER_TABLE[i];
+          const [t1, c1] = COVER_TABLE[i + 1];
+          if (t >= t0 && t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            const s = u * u * (3 - 2 * u);
+            return c0 + (c1 - c0) * s;
+          }
+        }
+        return 1;
+      }
+
+      function easeOutQuad(x) {
+        return 1 - (1 - x) * (1 - x);
+      }
+
+      function cancelIntroAnimations() {
+        if (introDone) return;
+        introDone = true;
+        introAnimations.forEach((anim) => {
+          try {
+            anim.finish();
+            anim.cancel();
+          } catch (_) {
+            // ignore
+          }
+        });
+        introAnimations = [];
+        document.querySelectorAll('.is-intro-hidden').forEach((el) => {
+          el.classList.remove('is-intro-hidden');
+          el.style.opacity = '';
+          el.style.translate = '';
+        });
+      }
+
+      function setActiveTab(index) {
+        tabs.forEach((tab, i) => {
+          if (i === index) {
+            tab.setAttribute('aria-current', 'true');
+          } else {
+            tab.removeAttribute('aria-current');
+          }
+        });
+        updateUnderline(index);
+      }
+
+      function goTo(targetIndex, dir, instant) {
+        if (isTransitioning || targetIndex === currentIndex) return;
+        cancelIntroAnimations();
+
+        const fromIndex = currentIndex;
+        const fromSlide = slideRecords[fromIndex];
+        const toSlide = slideRecords[targetIndex];
+
+        setActiveTab(targetIndex);
+
+        if (reducedMotionQuery.matches || instant) {
+          fromSlide.section.classList.remove('is-active', 'is-incoming');
+          fromSlide.section.setAttribute('aria-hidden', 'true');
+          toSlide.section.classList.add('is-active');
+          toSlide.section.classList.remove('is-incoming');
+          toSlide.section.setAttribute('aria-hidden', 'false');
+          currentIndex = targetIndex;
+          return;
+        }
+
+        isTransitioning = true;
+        toSlide.section.classList.add('is-incoming');
+        toSlide.section.setAttribute('aria-hidden', 'false');
+
+        const frameW = 1440 * currentU;
+        const startTime = performance.now();
+
+        Object.keys(PARALLAX_FACTORS).forEach((key) => {
+          const offset = dir * PARALLAX_FACTORS[key] * frameW;
+          toSlide.layers[key].style.transform = `translateX(${offset}px)`;
+        });
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const t = elapsed / WIPE_DURATION;
+          const c = cover(t);
+
+          if (dir === 1) {
+            fromSlide.section.style.clipPath = `inset(0 ${c * 100}% 0 0)`;
+          } else {
+            fromSlide.section.style.clipPath = `inset(0 0 0 ${c * 100}%)`;
+          }
+
+          const driftX = -dir * c * 0.14 * frameW;
+          Object.keys(fromSlide.layers).forEach((key) => {
+            fromSlide.layers[key].style.transform = `translateX(${driftX}px)`;
+          });
+
+          const rawK = Math.max(0, Math.min(1, (t - 0.5) / 0.42));
+          const k = easeOutQuad(rawK);
+          Object.keys(PARALLAX_FACTORS).forEach((key) => {
+            const offset = dir * (1 - k) * PARALLAX_FACTORS[key] * frameW;
+            toSlide.layers[key].style.transform = `translateX(${offset}px)`;
+          });
+
+          if (t < 1 || rawK < 1) {
+            requestAnimationFrame(step);
+          } else {
+            fromSlide.section.classList.remove('is-active', 'is-incoming');
+            fromSlide.section.setAttribute('aria-hidden', 'true');
+            fromSlide.section.style.clipPath = '';
+            Object.keys(fromSlide.layers).forEach((key) => {
+              fromSlide.layers[key].style.transform = '';
+            });
+
+            toSlide.section.classList.remove('is-incoming');
+            toSlide.section.classList.add('is-active');
+            Object.keys(toSlide.layers).forEach((key) => {
+              toSlide.layers[key].style.transform = '';
+            });
+
+            currentIndex = targetIndex;
+            isTransitioning = false;
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      function recordInteraction() {
+        lastInteractionTime = performance.now();
+      }
+
+      function enterStoryFromSlider() {
+        const target = stableH;
+        if (reducedMotionQuery.matches) {
+          window.scrollTo(0, target);
+        } else {
+          window.scrollTo({ top: target, behavior: 'smooth' });
+        }
+      }
+
+      function scrollBackToSlider(targetIndex) {
+        if (typeof targetIndex === 'number' && targetIndex !== currentIndex) {
+          const dir = targetIndex > currentIndex ? 1 : -1;
+          goTo(targetIndex, dir, true);
+        }
+        if (reducedMotionQuery.matches) {
+          window.scrollTo(0, 0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function nextFlavour(fromUser) {
+        if (fromUser) recordInteraction();
+        if (currentIndex === STRAWBERRY_INDEX) {
+          if (fromUser) enterStoryFromSlider();
+          return;
+        }
+        goTo(currentIndex + 1, 1);
+      }
+
+      function prevFlavour(fromUser) {
+        if (fromUser) recordInteraction();
+        const prevIdx = (currentIndex - 1 + FLAVOURS.length) % FLAVOURS.length;
+        goTo(prevIdx, -1);
+      }
+
+      function runOpeningSequence() {
+        if (introDone) return;
+        updateScaleAndLayout();
+
+        if (reducedMotionQuery.matches) {
+          cancelIntroAnimations();
+          return;
+        }
+
+        const easing = 'cubic-bezier(0.22, 0.8, 0.3, 1)';
+        const frameW = 1440 * currentU;
+        const berryLayers = slideRecords[0].layers;
+
+        Object.keys(PARALLAX_FACTORS).forEach((key) => {
+          const el = berryLayers[key];
+          const startX = PARALLAX_FACTORS[key] * frameW;
+          const anim = el.animate(
+            [
+              { transform: `translateX(${startX}px)` },
+              { transform: 'translateX(0px)' }
+            ],
+            { duration: 900, delay: 0, easing, fill: 'both' }
+          );
+          anim.onfinish = () => anim.cancel();
+          introAnimations.push(anim);
+        });
+
+        const uiSequence = [
+          { el: uiLogo, delay: 250 },
+          { el: document.getElementById('ui-tabs'), delay: 330 },
+          { el: document.getElementById('ui-account'), delay: 410 },
+          { el: btnPrev, delay: 490 },
+          { el: document.getElementById('ui-shop'), delay: 570 },
+          { el: btnNext, delay: 650 }
+        ];
+
+        let remaining = uiSequence.length;
+        uiSequence.forEach(({ el, delay }) => {
+          el.classList.remove('is-intro-hidden');
+          const anim = el.animate(
+            [
+              { opacity: 0, translate: '0 14px' },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: 1000, delay, easing, fill: 'both' }
+          );
+          anim.onfinish = () => {
+            anim.cancel();
+            remaining -= 1;
+            if (remaining === 0) {
+              introDone = true;
+              introAnimations = [];
+            }
+          };
+          introAnimations.push(anim);
+        });
+      }
+
+      /* ============================================================
+         PART B: STRAWBERRY SECTION (WebGL pour.mp4 + juice canvas)
+         ============================================================ */
+      const strawberrySection = document.getElementById('strawberry-section');
+      const pourCanvas = document.getElementById('pour-canvas');
+      const bottleUnitEl = document.getElementById('bottle-unit');
+      const juiceCanvas = document.getElementById('juice-canvas');
+      const juiceCtx = juiceCanvas.getContext('2d');
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+
+      // Build bottle silhouette mask once on load from empty-bottle.png (alpha > 8 + enclosed clear glass, inset ~6px)
+      let bottleMaskCanvas = null;
+      (function buildBottleMask() {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          juiceCanvas.width = w;
+          juiceCanvas.height = h;
+
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const id = ctx.getImageData(0, 0, w, h);
+          const d = id.data;
+
+          // Flood-fill exterior (alpha <= 8 from image borders) so all interior including clear glass counts as inside
+          const exterior = new Uint8Array(w * h);
+          const stack = [];
+          for (let x = 0; x < w; x++) {
+            if (d[x * 4 + 3] <= 8) { exterior[x] = 1; stack.push(x); }
+            const bot = (h - 1) * w + x;
+            if (d[bot * 4 + 3] <= 8) { exterior[bot] = 1; stack.push(bot); }
+          }
+          for (let y = 1; y < h - 1; y++) {
+            const l = y * w;
+            if (d[l * 4 + 3] <= 8 && !exterior[l]) { exterior[l] = 1; stack.push(l); }
+            const ri = y * w + (w - 1);
+            if (d[ri * 4 + 3] <= 8 && !exterior[ri]) { exterior[ri] = 1; stack.push(ri); }
+          }
+          while (stack.length > 0) {
+            const idx = stack.pop();
+            const x = idx % w;
+            const y = (idx - x) / w;
+            if (x > 0 && !exterior[idx - 1] && d[(idx - 1) * 4 + 3] <= 8) { exterior[idx - 1] = 1; stack.push(idx - 1); }
+            if (x < w - 1 && !exterior[idx + 1] && d[(idx + 1) * 4 + 3] <= 8) { exterior[idx + 1] = 1; stack.push(idx + 1); }
+            if (y > 0 && !exterior[idx - w] && d[(idx - w) * 4 + 3] <= 8) { exterior[idx - w] = 1; stack.push(idx - w); }
+            if (y < h - 1 && !exterior[idx + w] && d[(idx + w) * 4 + 3] <= 8) { exterior[idx + w] = 1; stack.push(idx + w); }
+          }
+          const inside = new Uint8Array(w * h);
+          for (let i = 0; i < w * h; i++) {
+            inside[i] = (d[i * 4 + 3] > 8 || !exterior[i]) ? 1 : 0;
+          }
+
+          // Inset ~6px inside glass walls (~9px in 402px texture) and stop below pink cap
+          const r = 9;
+          const capY = Math.round(h * 0.116);
+          const out = ctx.createImageData(w, h);
+          const od = out.data;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              let keep = y > capY && inside[idx] === 1;
+              if (keep) {
+                if (x < r || x >= w - r || y >= h - r ||
+                    !inside[y * w + (x - r)] || !inside[y * w + (x + r)] ||
+                    !inside[(y - r) * w + x] || !inside[(y + r) * w + x] ||
+                    !inside[(y - 6) * w + (x - 6)] || !inside[(y - 6) * w + (x + 6)] ||
+                    !inside[(y + 6) * w + (x - 6)] || !inside[(y + 6) * w + (x + 6)]) {
+                  keep = false;
+                }
+              }
+              if (keep) {
+                od[idx * 4 + 3] = 255;
+              }
+            }
+          }
+          ctx.putImageData(out, 0, 0);
+          bottleMaskCanvas = c;
+        };
+        img.src = './empty-bottle.png';
+      })();
+
+      function drawJuiceCanvas(fillT, now, reduced) {
+        const w = juiceCanvas.width;
+        const h = juiceCanvas.height;
+        juiceCtx.clearRect(0, 0, w, h);
+        if (fillT <= 0 || !bottleMaskCanvas) return;
+
+        // Rise from bottom (h) to ~12% from top (0.12 * h)
+        const baseY = h - (h * 0.88) * fillT;
+        const waveAmp = reduced ? 0 : 6.0; // ~4px visually on 663px bottle
+        const phase = (now / 2000) * Math.PI * 2;
+
+        juiceCtx.save();
+        juiceCtx.globalAlpha = 0.88;
+        const grad = juiceCtx.createLinearGradient(0, baseY - waveAmp, 0, h);
+        grad.addColorStop(0, '#8A2520');
+        grad.addColorStop(1, '#631112');
+
+        juiceCtx.beginPath();
+        const steps = 32;
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * w;
+          const y = baseY + Math.sin((i / steps) * Math.PI * 2 + phase) * waveAmp;
+          if (i === 0) juiceCtx.moveTo(x, y);
+          else juiceCtx.lineTo(x, y);
+        }
+        juiceCtx.lineTo(w, h);
+        juiceCtx.lineTo(0, h);
+        juiceCtx.closePath();
+        juiceCtx.fillStyle = grad;
+        juiceCtx.fill();
+
+        // Thin darker line along the surface wave
+        juiceCtx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * w;
+          const y = baseY + Math.sin((i / steps) * Math.PI * 2 + phase) * waveAmp;
+          if (i === 0) juiceCtx.moveTo(x, y);
+          else juiceCtx.lineTo(x, y);
+        }
+        juiceCtx.strokeStyle = '#4e0d0e';
+        juiceCtx.lineWidth = 2.5;
+        juiceCtx.stroke();
+
+        // Clip juice to the inset bottle silhouette mask
+        juiceCtx.globalAlpha = 1;
+        juiceCtx.globalCompositeOperation = 'destination-in';
+        juiceCtx.drawImage(bottleMaskCanvas, 0, 0);
+        juiceCtx.restore();
+      }
+
+      const gl = pourCanvas.getContext('webgl', {
+        premultipliedAlpha: true,
+        alpha: true,
+        antialias: false,
+        preserveDrawingBuffer: true
+      });
+
+      let glTex = null;
+      let glReady = false;
+
+      if (gl) {
+        const vsSrc = `
+          attribute vec2 p;
+          varying vec2 v;
+          void main() {
+            v = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+            gl_Position = vec4(p, 0.0, 1.0);
+          }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          uniform sampler2D T;
+          varying vec2 v;
+          void main() {
+            vec3 c = texture2D(T, v).rgb;
+            float d = c.g - max(c.r, c.b);
+            float a = 1. - smoothstep(.10, .38, d);
+            a *= 1. - smoothstep(0., .05, c.g - c.r) * smoothstep(-.06, 0., c.b - c.r);
+            c.g = min(c.g, max(c.r, c.b) * .96);
+            gl_FragColor = vec4(c * a, a);
+          }
+        `;
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return sh;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'p');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        glTex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(prog, 'T'), 0);
+        glReady = true;
+      }
+
+      const strawberryStageEl = strawberrySection.querySelector('.strawberry-stage');
+      const stillStrawberryEl = document.getElementById('still-strawberry');
+      const streamCanvas = document.getElementById('stream-canvas');
+      const streamCtx = streamCanvas.getContext('2d');
+      const DECODE_FPS = 25;
+      const STRAWBERRY_BOX = { bx: 1190, by: 216, bw: 561, bh: 653 };
+      const POUR_F0_BERRY = { cx: 0.3685, cy: 0.4927, wFrac: 0.3125 };
+
+      let totalFrames = 0;
+      let lastFrameIdx = 0;
+      const decodedFrames = [];
+      let measuredDripX = 0.40008;
+      let measuredDripBottomY = 0.99815;
+      const dripMetrics = {
+        rawDripX: null,
+        rawDripBottomY: null,
+        normX: measuredDripX,
+        normBottomY: measuredDripBottomY,
+        stageX: null,
+        stageBottomY: null,
+        pixelCount: 0
+      };
+      window.__CORA_DRIP = dripMetrics;
+
+      const decodeCanvas = document.createElement('canvas');
+      decodeCanvas.width = 960;
+      decodeCanvas.height = 540;
+      const decodeCtx = decodeCanvas.getContext('2d', { willReadFrequently: true });
+
+      const pourVideo = document.createElement('video');
+      pourVideo.muted = true;
+      pourVideo.playsInline = true;
+      pourVideo.preload = 'auto';
+      pourVideo.src = './pour.mp4';
+
+      let targetP = 0;
+      let currentP = 0;
+      let lastDrawnIdx = -1;
+      let lastRenderedP = -1;
+      let lastRenderedReduced = null;
+      let isDecoding = false;
+      let decodeComplete = false;
+      let streamWasDrawn = false;
+      let juiceWasDrawn = false;
+      let lastMaskStr = '';
+
+      function measureLastFrameDrip(ctx, w, h) {
+        // Scan bottom 40% of the 960x540 last frame once for red coulis pixels
+        const startY = Math.floor(h * 0.60);
+        const data = ctx.getImageData(0, startY, w, h - startY).data;
+        let sumX = 0;
+        let count = 0;
+        let maxY = startY;
+        const rows = h - startY;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            if (r > 120 && g < 80 && b < 80 && r > g * 1.6) {
+              sumX += x;
+              count += 1;
+              const absY = startY + y;
+              if (absY > maxY) maxY = absY;
+            }
+          }
+        }
+        if (count > 0) {
+          const avgX = sumX / count;
+          measuredDripX = clamp(avgX / w, 0.05, 0.95);
+          measuredDripBottomY = clamp(maxY / h, 0.60, 1.0);
+          dripMetrics.rawDripX = Number(avgX.toFixed(2));
+          dripMetrics.rawDripBottomY = maxY;
+          dripMetrics.normX = Number(measuredDripX.toFixed(5));
+          dripMetrics.normBottomY = Number(measuredDripBottomY.toFixed(5));
+          dripMetrics.pixelCount = count;
+        }
+      }
+
+      function computeStageLayout(reduced) {
+        const vw = strawberryStageEl.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+        const vh = Math.max(1, stableH);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const isPortrait = vw <= 820 || (vh > vw && vw <= 1100);
+
+        const canvasCssH = isPortrait ? vh * 0.26 : vh * 0.28;
+        const canvasCssW = canvasCssH * (16 / 9);
+        let resized = false;
+
+        if (pourCanvas.style.width !== `${canvasCssW.toFixed(2)}px` || pourCanvas.style.height !== `${canvasCssH.toFixed(2)}px`) {
+          pourCanvas.style.width = `${canvasCssW.toFixed(2)}px`;
+          pourCanvas.style.height = `${canvasCssH.toFixed(2)}px`;
+        }
+
+        const backingW = Math.min(Math.round(Math.max(canvasCssW * dpr, 960)), 1920);
+        const backingH = Math.round(backingW * (9 / 16));
+        if (backingW > 0 && (pourCanvas.width !== backingW || pourCanvas.height !== backingH)) {
+          pourCanvas.width = backingW;
+          pourCanvas.height = backingH;
+          if (gl) gl.viewport(0, 0, backingW, backingH);
+          resized = true;
+        }
+
+        const streamW = Math.round(vw * dpr);
+        const streamH = Math.round(vh * dpr);
+        if (streamW > 0 && (streamCanvas.width !== streamW || streamCanvas.height !== streamH)) {
+          streamCanvas.width = streamW;
+          streamCanvas.height = streamH;
+          resized = true;
+        }
+
+        const bottleBottomOffset = isPortrait ? 14 : 14 * currentU;
+        const bottleH = bottleUnitEl.offsetHeight || (isPortrait
+          ? Math.min(vh * 0.52, vw * 0.56 * 987 / 402)
+          : Math.min(vh * 0.60, 300 * currentU * 987 / 402));
+        const restDripY = isPortrait ? vh * 0.382 : vh * 0.338;
+        const restTx = vw * 0.5 - measuredDripX * canvasCssW;
+        const restTy = restDripY - measuredDripBottomY * canvasCssH;
+        const restDripStageX = restTx + measuredDripX * canvasCssW;
+        const restDripStageBottomY = restTy + measuredDripBottomY * canvasCssH;
+        dripMetrics.stageX = Number(restDripStageX.toFixed(2));
+        dripMetrics.stageBottomY = Number(restDripStageBottomY.toFixed(2));
+
+        // Place bottle directly beneath dripBottomY, centred on dripX
+        const neckGap = isPortrait ? 48 : Math.round(42 * currentU);
+        const maxBottleTopY = vh - bottleH - bottleBottomOffset;
+        const bottleTopY = Math.min(restDripStageBottomY + neckGap, maxBottleTopY);
+        bottleUnitEl.style.left = `${restDripStageX.toFixed(2)}px`;
+        bottleUnitEl.style.top = `${bottleTopY.toFixed(2)}px`;
+
+        let stillW;
+        let stillH;
+        let stillCenterY;
+        const navClearY = isPortrait ? 102 : 82;
+        if (reduced) {
+          const maxReducedH = Math.max(120, bottleTopY - navClearY - 34);
+          stillH = Math.min(maxReducedH, isPortrait ? 240 : 250);
+          stillW = stillH * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh);
+          stillCenterY = navClearY + stillH * 0.5;
+        } else {
+          stillW = isPortrait
+            ? Math.min(vw * 0.72, vh * 0.42 * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh))
+            : Math.min(520 * currentU, vh * 0.72 * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh));
+          stillH = stillW * (STRAWBERRY_BOX.bh / STRAWBERRY_BOX.bw);
+          stillCenterY = isPortrait
+            ? (navClearY + stillH * 0.5)
+            : Math.max(navClearY + stillH * 0.5, vh * 0.40);
+        }
+
+        const cropScale = stillW / STRAWBERRY_BOX.bw;
+        const bgSize = 2048 * cropScale;
+        stillStrawberryEl.style.width = `${stillW.toFixed(2)}px`;
+        stillStrawberryEl.style.height = `${stillH.toFixed(2)}px`;
+        stillStrawberryEl.style.left = `${(vw * 0.5 - stillW * 0.5).toFixed(2)}px`;
+        stillStrawberryEl.style.top = `${(stillCenterY - stillH * 0.5).toFixed(2)}px`;
+        stillStrawberryEl.style.backgroundSize = `${bgSize.toFixed(2)}px ${bgSize.toFixed(2)}px`;
+        stillStrawberryEl.style.backgroundPosition = `${(-STRAWBERRY_BOX.bx * cropScale).toFixed(2)}px ${(-STRAWBERRY_BOX.by * cropScale).toFixed(2)}px`;
+
+        return {
+          vw, vh, dpr, isPortrait,
+          canvasCssW, canvasCssH,
+          bottleH, bottleBottomOffset, bottleTopY,
+          stillW, stillH, stillCenterY,
+          restDripY: restDripStageBottomY, restDripStageX, resized
+        };
+      }
+
+      function drawBitmapFrame(bmp, idx) {
+        if (!glReady || !bmp) return;
+        gl.bindTexture(gl.TEXTURE_2D, glTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        lastDrawnIdx = idx;
+      }
+
+      function seekVideoTo(timeSec) {
+        return new Promise((resolve) => {
+          const maxT = Number.isFinite(pourVideo.duration) ? Math.max(0, pourVideo.duration - 0.001) : 0;
+          const t = clamp(timeSec, 0, maxT);
+          if (Math.abs(pourVideo.currentTime - t) < 0.001 && pourVideo.readyState >= 2) {
+            resolve();
+            return;
+          }
+          const onSeeked = () => {
+            pourVideo.removeEventListener('seeked', onSeeked);
+            resolve();
+          };
+          pourVideo.addEventListener('seeked', onSeeked, { once: true });
+          pourVideo.currentTime = t;
+        });
+      }
+
+      async function decodePourFrames() {
+        if (isDecoding || decodeComplete) return;
+        if (!Number.isFinite(pourVideo.duration) || pourVideo.duration <= 0) return;
+        isDecoding = true;
+        try {
+          const dur = pourVideo.duration;
+          totalFrames = Math.max(2, Math.floor(dur * DECODE_FPS) + 1);
+          lastFrameIdx = totalFrames - 1;
+          decodedFrames.length = totalFrames;
+          for (let i = 0; i < totalFrames; i++) decodedFrames[i] = null;
+
+          // Frame 0 first -> ready immediately for cross-fade at P = 0.25
+          await seekVideoTo(0);
+          decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
+          const firstBmp = await createImageBitmap(decodeCanvas);
+          decodedFrames[0] = firstBmp;
+          if (lastDrawnIdx === -1) {
+            computeStageLayout(reducedMotionQuery.matches);
+            drawBitmapFrame(firstBmp, 0);
+            lastRenderedP = -1;
+          }
+
+          // Last frame next -> measure exact drip X from real pixels right away
+          await seekVideoTo(dur);
+          decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
+          measureLastFrameDrip(decodeCtx, 960, 540);
+          decodedFrames[lastFrameIdx] = await createImageBitmap(decodeCanvas);
+          lastRenderedP = -1;
+
+          // Pass 1: even indices
+          for (let i = 2; i < lastFrameIdx; i += 2) {
+            await seekVideoTo(i / DECODE_FPS);
+            decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
+            decodedFrames[i] = await createImageBitmap(decodeCanvas);
+          }
+
+          // Pass 2: odd indices to complete full 25 fps ImageBitmap cache
+          for (let i = 1; i < lastFrameIdx; i += 2) {
+            await seekVideoTo(i / DECODE_FPS);
+            decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
+            decodedFrames[i] = await createImageBitmap(decodeCanvas);
+          }
+
+          decodeComplete = true;
+          lastRenderedP = -1;
+          pourVideo.pause();
+        } finally {
+          isDecoding = false;
+        }
+      }
+
+      if (pourVideo.readyState >= 2 && Number.isFinite(pourVideo.duration) && pourVideo.duration > 0) {
+        decodePourFrames();
+      } else {
+        pourVideo.addEventListener('loadeddata', decodePourFrames, { once: true });
+      }
+
+      function drawStreamCanvas(P, now, reduced, layout, dripX, dripBottomY, fillT) {
+        const { vw, vh, dpr, bottleH, bottleTopY, stillCenterY, stillH } = layout;
+        const shouldDraw = reduced || P >= 0.45;
+        if (!shouldDraw) {
+          if (streamWasDrawn) {
+            streamCtx.clearRect(0, 0, streamCanvas.width, streamCanvas.height);
+            streamWasDrawn = false;
+          }
+          return;
+        }
+
+        const startX = dripX;
+        const overlapUp = reduced ? 16 : 14;
+        const anchorY = reduced ? (stillCenterY + stillH * 0.44) : dripBottomY;
+        const startY = anchorY - overlapUp;
+        const bottleBottomY = bottleTopY + bottleH;
+
+        let endY;
+        let streamWidth = 14;
+        let waveAmp = reduced ? 0 : 2.0;
+        let drawDropletCap = false;
+
+        if (reduced) {
+          endY = bottleTopY + 18;
+          streamWidth = 12;
+          waveAmp = 0;
+        } else if (P < 0.60) {
+          // Part 2 (0.45 -> 0.60): stream falls straight from held drip point into the bottle cap/neck
+          const dropT = easeOutQuad(ramp(P, 0.45, 0.54));
+          endY = anchorY + (bottleTopY + 16 - anchorY) * dropT;
+          drawDropletCap = P < 0.52;
+          streamWidth = 14;
+        } else {
+          // Part 3 (0.60 -> 1.00): pours straight through the clear glass down into the rising juice surface
+          const fillProg = easeOutQuad(ramp(P, 0.60, 1.00));
+          const juiceSurfaceY = bottleBottomY - bottleH * 0.88 * fillT;
+          const maxFloorY = bottleBottomY - bottleH * 0.04;
+          endY = Math.min(maxFloorY, Math.max(bottleTopY + 14, juiceSurfaceY + 10));
+          streamWidth = 14 - 3.5 * fillProg;
+        }
+
+        const topHalfW = streamWidth * 0.52;
+        const bodyHalfW = streamWidth * 0.5;
+        const span = Math.max(1, endY - startY);
+        const phase = (now / 360) * Math.PI * 2;
+        const steps = 32;
+
+        streamCtx.save();
+        streamCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        streamCtx.clearRect(0, 0, vw, vh);
+
+        const grad = streamCtx.createLinearGradient(0, startY, 0, endY);
+        if (reduced) {
+          grad.addColorStop(0, '#8A2520');
+          grad.addColorStop(1, '#631112');
+        } else {
+          grad.addColorStop(0, 'rgba(138, 37, 32, 0)');
+          grad.addColorStop(Math.min(0.28, (overlapUp + 4) / span), '#8A2520');
+          grad.addColorStop(1, '#631112');
+        }
+
+        const leftPts = [];
+        const rightPts = [];
+        let tipX = startX;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const y = startY + span * t;
+          const distBelowAnchor = Math.max(0, y - anchorY);
+          const env = ramp(distBelowAnchor, 0, 24);
+          const sway = Math.sin(t * Math.PI * 2.2 - phase) * waveAmp * env;
+          const cx = startX + sway;
+          const blendTop = 1 - ramp(y - startY, 0, overlapUp + 12);
+          const hw = bodyHalfW + (topHalfW - bodyHalfW) * blendTop;
+          leftPts.push([cx - hw, y]);
+          rightPts.push([cx + hw, y]);
+          if (i === steps) tipX = cx;
+        }
+
+        streamCtx.beginPath();
+        streamCtx.moveTo(leftPts[0][0], leftPts[0][1]);
+        for (let i = 1; i <= steps; i++) {
+          streamCtx.lineTo(leftPts[i][0], leftPts[i][1]);
+        }
+        if (drawDropletCap) {
+          streamCtx.arc(tipX, endY, bodyHalfW, Math.PI, 0, true);
+        } else {
+          streamCtx.lineTo(rightPts[steps][0], rightPts[steps][1]);
+        }
+        for (let i = steps - 1; i >= 0; i--) {
+          streamCtx.lineTo(rightPts[i][0], rightPts[i][1]);
+        }
+        streamCtx.closePath();
+        streamCtx.fillStyle = grad;
+        streamCtx.fill();
+
+        // Subtle vertical specular highlight so stream blends with glossy video coulis
+        const hlGrad = streamCtx.createLinearGradient(0, startY, 0, endY);
+        if (reduced) {
+          hlGrad.addColorStop(0, 'rgba(255, 215, 205, 0.22)');
+          hlGrad.addColorStop(1, 'rgba(255, 215, 205, 0.14)');
+        } else {
+          hlGrad.addColorStop(0, 'rgba(255, 215, 205, 0)');
+          hlGrad.addColorStop(Math.min(0.35, (overlapUp + 8) / span), 'rgba(255, 215, 205, 0.24)');
+          hlGrad.addColorStop(1, 'rgba(255, 215, 205, 0.16)');
+        }
+        streamCtx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const y = startY + span * t;
+          const distBelowAnchor = Math.max(0, y - anchorY);
+          const env = ramp(distBelowAnchor, 0, 24);
+          const sway = Math.sin(t * Math.PI * 2.2 - phase) * waveAmp * env;
+          const hx = startX + sway - bodyHalfW * 0.25;
+          if (i === 0) streamCtx.moveTo(hx, y);
+          else streamCtx.lineTo(hx, y);
+        }
+        streamCtx.strokeStyle = hlGrad;
+        streamCtx.lineWidth = Math.max(1.5, streamWidth * 0.16);
+        streamCtx.lineCap = 'round';
+        streamCtx.stroke();
+
+        streamCtx.restore();
+        streamWasDrawn = true;
+      }
+
+      let wasInStrawberrySection = false;
+
+      function computeTargetP() {
+        const vh = Math.max(1, stableH);
+        const scrollY = window.scrollY;
+        if (scrollY > vh * 0.5) {
+          wasInStrawberrySection = true;
+        } else if (scrollY <= 10 && wasInStrawberrySection) {
+          wasInStrawberrySection = false;
+          if (currentIndex !== STRAWBERRY_INDEX && !isTransitioning) {
+            goTo(STRAWBERRY_INDEX, 1, true);
+          }
+        }
+        const rect = strawberrySection.getBoundingClientRect();
+        const sectionTop = rect.top + scrollY;
+        targetP = clamp((scrollY - sectionTop) / (2 * vh), 0, 1);
+      }
+
+      window.addEventListener('scroll', computeTargetP, { passive: true });
+      window.addEventListener('resize', () => {
+        lastRenderedP = -1;
+        computeTargetP();
+      });
+      computeTargetP();
+
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (window.scrollY <= 10 && currentIndex === STRAWBERRY_INDEX && e.deltaY > 0) {
+          e.preventDefault();
+          enterStoryFromSlider();
+        }
+      }, { passive: false });
+
+      function updateStrawberrySection(now) {
+        const reduced = reducedMotionQuery.matches;
+        const layout = computeStageLayout(reduced);
+        const { vw, vh, canvasCssW, canvasCssH, bottleH, bottleTopY, stillW, stillCenterY, restDripY, restDripStageX, resized } = layout;
+
+        if (resized) {
+          lastDrawnIdx = -1;
+          lastRenderedP = -1;
+        }
+
+        if (reduced) {
+          currentP = 1;
+        } else {
+          currentP += (targetP - currentP) * 0.15;
+          if (Math.abs(targetP - currentP) < 0.0001) {
+            currentP = targetP;
+          }
+        }
+
+        // Determine desired video frame index for Part 1B (0.25 -> 0.45)
+        let drawIdx = 0;
+        let frameBmp = null;
+        if (!reduced && totalFrames > 1) {
+          const meltT = clamp((currentP - 0.25) / 0.20, 0, 1);
+          const targetIdx = clamp(Math.round(meltT * lastFrameIdx), 0, lastFrameIdx);
+          drawIdx = targetIdx;
+          frameBmp = decodedFrames[drawIdx];
+          if (!frameBmp) {
+            for (let k = drawIdx - 1; k >= 0; k--) {
+              if (decodedFrames[k]) {
+                drawIdx = k;
+                frameBmp = decodedFrames[k];
+                break;
+              }
+            }
+          }
+        }
+
+        const pChanged = Math.abs(currentP - lastRenderedP) > 0.00005 || reduced !== lastRenderedReduced;
+        const frameChanged = !reduced && glReady && frameBmp && drawIdx !== lastDrawnIdx;
+        const streamAnimating = !reduced && currentP >= 0.45;
+        const juiceAnimating = !reduced && currentP > 0.60;
+
+        if (!pChanged && !frameChanged && !streamAnimating && !juiceAnimating) {
+          requestAnimationFrame(updateStrawberrySection);
+          return;
+        }
+
+        if (reduced) {
+          // REDUCED MOTION: front-facing strawberry, static straight stream, full bottle, no wave/melt/rotation
+          stillStrawberryEl.style.opacity = '1';
+          stillStrawberryEl.style.transform = 'scaleX(-1) rotateY(0deg)';
+
+          pourCanvas.style.opacity = '0';
+
+          bottleUnitEl.style.opacity = '1';
+          bottleUnitEl.style.transform = 'translateX(-50%) translateY(0)';
+
+          drawJuiceCanvas(1, now, true);
+          juiceWasDrawn = true;
+          drawStreamCanvas(1, now, true, layout, restDripStageX, restDripY, 1);
+        } else {
+          // PART 1 (0.00 -> 0.25): Big strawberry rotates 360° around vertical axis; stops facing front at 0.25
+          // scaleX(-1) matches pour.mp4 frame 0's silhouette orientation so cross-fade (0.25 -> 0.27) aligns seamlessly
+          const rotDeg = clamp(currentP / 0.25, 0, 1) * 360;
+          const xfT = ramp(currentP, 0.25, 0.27);
+          const stillOpacity = currentP <= 0.25 ? 1 : 1 - xfT;
+          const stillScale = currentP <= 0.25 ? 1 : 1 - 0.28 * xfT;
+          stillStrawberryEl.style.opacity = stillOpacity.toFixed(3);
+          stillStrawberryEl.style.transform = `scale(${stillScale.toFixed(4)}) scaleX(-1) rotateY(${rotDeg.toFixed(2)}deg)`;
+
+          // PART 1B (0.25 -> 0.45): Cross-fade in, glide from berry center to pouring anchor, fade out strawberry body
+          const glideT = easeOutQuad(ramp(currentP, 0.26, 0.44));
+          const startScale = clamp((stillW * 0.72) / (POUR_F0_BERRY.wFrac * canvasCssW), 1.0, 2.8);
+          const sc = startScale + (1 - startScale) * glideT;
+          const anchorNX = POUR_F0_BERRY.cx + (measuredDripX - POUR_F0_BERRY.cx) * glideT;
+          const anchorNY = POUR_F0_BERRY.cy + (measuredDripBottomY - POUR_F0_BERRY.cy) * glideT;
+          const anchorScreenY = stillCenterY + (restDripY - stillCenterY) * glideT;
+          const tx = vw * 0.5 - anchorNX * canvasCssW * sc;
+          const ty = anchorScreenY - anchorNY * canvasCssH * sc;
+          const stageDripX = tx + measuredDripX * canvasCssW * sc;
+          const stageDripBottomY = ty + measuredDripBottomY * canvasCssH * sc;
+
+          pourCanvas.style.opacity = currentP < 0.25 ? '0' : xfT.toFixed(3);
+          pourCanvas.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+
+          // Fade out melting strawberry body over 0.27 -> 0.42 so only the falling coulis stream remains below the nav
+          const bodyFadeT = ramp(currentP, 0.27, 0.42);
+          const maskStr = bodyFadeT <= 0.001
+            ? 'none'
+            : `linear-gradient(180deg, transparent 0%, transparent ${(bodyFadeT * 30).toFixed(1)}%, #000 ${(bodyFadeT * 54).toFixed(1)}%, #000 92%, transparent 100%)`;
+          if (maskStr !== lastMaskStr) {
+            pourCanvas.style.webkitMaskImage = maskStr;
+            pourCanvas.style.maskImage = maskStr;
+            lastMaskStr = maskStr;
+          }
+
+          if (frameChanged) {
+            drawBitmapFrame(frameBmp, drawIdx);
+          }
+
+          // PART 2 (0.45 -> 0.60): Bottle rises from below bottom edge to right under dripBottomY, centred on dripX
+          const bottleIn = ramp(currentP, 0.45, 0.60);
+          const bottleEase = easeOutQuad(bottleIn);
+          const bottleRisePx = (1 - bottleEase) * (vh - bottleTopY + 40);
+          bottleUnitEl.style.opacity = ramp(currentP, 0.45, 0.50).toFixed(3);
+          bottleUnitEl.style.transform = `translateX(-50%) translateY(${bottleRisePx.toFixed(2)}px)`;
+
+          // PART 3 (0.60 -> 1.00): Juice rises bottom -> ~12% from top (ease-out) with 2s wave
+          const fillT = easeOutQuad(ramp(currentP, 0.60, 1.00));
+          if (fillT > 0 || juiceWasDrawn) {
+            drawJuiceCanvas(fillT, now, false);
+            juiceWasDrawn = fillT > 0;
+          }
+
+          // Continuous wavy stream from measured dripBottomY straight down into the bottle neck (Part 2 & 3)
+          drawStreamCanvas(currentP, now, false, layout, stageDripX, stageDripBottomY, fillT);
+        }
+
+        lastRenderedP = currentP;
+        lastRenderedReduced = reduced;
+        requestAnimationFrame(updateStrawberrySection);
+      }
+
+      requestAnimationFrame(updateStrawberrySection);
+
+      /* ============================================================
+         BOOT & EVENT WIRING
+         ============================================================ */
+      buildSlides();
+      updateScaleAndLayout();
+
+      uiLogo.addEventListener('click', (e) => {
+        if (window.scrollY > 10) {
+          e.preventDefault();
+          scrollBackToSlider(0);
+        }
+      });
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          recordInteraction();
+          const targetIdx = Number(tab.dataset.index);
+          if (window.scrollY > 10) {
+            scrollBackToSlider(targetIdx);
+            return;
+          }
+          if (targetIdx === currentIndex || isTransitioning) return;
+          const dir = targetIdx > currentIndex ? 1 : -1;
+          goTo(targetIdx, dir);
+        });
+      });
+
+      btnPrev.addEventListener('click', () => prevFlavour(true));
+      btnNext.addEventListener('click', () => nextFlavour(true));
+
+      window.addEventListener('keydown', (e) => {
+        if (window.scrollY > 10) return;
+        if (e.key === 'ArrowLeft') {
+          prevFlavour(true);
+        } else if (e.key === 'ArrowRight') {
+          nextFlavour(true);
+        }
+      });
+
+      let pointerStartX = null;
+      let pointerStartY = null;
+
+      stage.addEventListener('pointerdown', (e) => {
+        pointerStartX = e.clientX;
+        pointerStartY = e.clientY;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (pointerStartX === null || pointerStartY === null) return;
+        const dx = e.clientX - pointerStartX;
+        const dy = e.clientY - pointerStartY;
+        pointerStartX = null;
+        pointerStartY = null;
+
+        if (window.scrollY > 10) return;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) {
+            nextFlavour(true);
+          } else {
+            prevFlavour(true);
+          }
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        pointerStartX = null;
+        pointerStartY = null;
+      });
+
+      window.addEventListener('resize', updateScaleAndLayout);
+
+      setInterval(() => {
+        if (document.hidden || isTransitioning) return;
+        if (window.scrollY > 10 || currentIndex >= STRAWBERRY_INDEX) return;
+        if (performance.now() - lastInteractionTime < INTERACTION_PAUSE) return;
+        nextFlavour(false);
+      }, AUTOPLAY_INTERVAL);
+
+      if (reducedMotionQuery.matches) {
+        cancelIntroAnimations();
+      } else {
+        const failsafe = setTimeout(() => {
+          updateScaleAndLayout();
+          cancelIntroAnimations();
+        }, 3000);
+
+        document.fonts.ready.then(() => {
+          clearTimeout(failsafe);
+          runOpeningSequence();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
