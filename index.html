@@ -399,7 +399,7 @@
     }
 
     /* ============================================================
-       PART B: STRAWBERRY STORY (pinned 300vh: 360 berry -> melt -> bottle fill)
+       PART B: STRAWBERRY SECTION (pinned 300vh, cora.mp4 frame scrub)
        ============================================================ */
     .strawberry-section {
       position: relative;
@@ -416,83 +416,13 @@
       overflow: hidden;
     }
 
-    #pour-canvas {
-      position: absolute;
-      left: 0;
-      top: 0;
-      transform-origin: 0 0;
-      z-index: 1;
-      pointer-events: none;
-      display: block;
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-
-    #stream-canvas {
+    #cora-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 2;
-      pointer-events: none;
-      display: block;
-    }
-
-    .still-strawberry-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      perspective: 1200px;
-    }
-
-    #still-strawberry {
-      position: absolute;
-      background-image: url('./strawberry-cora.png');
-      background-repeat: no-repeat;
-      transform-style: preserve-3d;
-      transform-origin: 50% 50%;
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-
-    .bottle-unit {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-      height: min(calc(var(--H) * 0.60), calc(300 * var(--u) * 987 / 402));
-      width: calc(min(calc(var(--H) * 0.60), calc(300 * var(--u) * 987 / 402)) * 402 / 987);
-      z-index: 3;
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-
-    /* Juice canvas below bottle image */
-    #juice-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-      display: block;
-    }
-
-    /* Bottle image always on top */
-    .bottle-img {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
       display: block;
       pointer-events: none;
-    }
-
-    html.pt .bottle-unit {
-      height: min(calc(var(--H) * 0.52), calc(56vw * 987 / 402));
-      width: calc(min(calc(var(--H) * 0.52), calc(56vw * 987 / 402)) * 402 / 987);
     }
 
     /* Reduced motion */
@@ -550,20 +480,10 @@
     </div>
   </section>
 
-  <!-- 2. STRAWBERRY STORY (pinned 300vh: 360 berry -> melt -> bottle fill) -->
+  <!-- 2. STRAWBERRY SECTION (pinned 300vh, cora.mp4 frame scrub) -->
   <section class="strawberry-section" id="strawberry-section" aria-label="Strawberry">
     <div class="strawberry-stage">
-      <canvas id="pour-canvas"></canvas>
-      <canvas id="stream-canvas"></canvas>
-
-      <div class="still-strawberry-wrap" aria-hidden="true">
-        <div id="still-strawberry"></div>
-      </div>
-
-      <div class="bottle-unit" id="bottle-unit">
-        <canvas id="juice-canvas" width="402" height="987"></canvas>
-        <img class="bottle-img" src="./empty-bottle.png" alt="CORA Strawberry bottle">
-      </div>
+      <canvas id="cora-canvas"></canvas>
     </div>
   </section>
 
@@ -1144,157 +1064,37 @@
       }
 
       /* ============================================================
-         PART B: STRAWBERRY SECTION (WebGL pour.mp4 + juice canvas)
+         PART B: STRAWBERRY SECTION (pinned 300vh, cora.mp4 WebGL scrub)
+         cora.mp4 (848x478 native, 24 fps, 240 frames, 10.0s) has a dark
+         ruby/black studio backdrop (not green), so frames are uploaded at
+         full native resolution with LINEAR + CLAMP_TO_EDGE (no chroma key).
          ============================================================ */
       const strawberrySection = document.getElementById('strawberry-section');
-      const pourCanvas = document.getElementById('pour-canvas');
-      const bottleUnitEl = document.getElementById('bottle-unit');
-      const juiceCanvas = document.getElementById('juice-canvas');
-      const juiceCtx = juiceCanvas.getContext('2d');
+      const strawberryStageEl = strawberrySection.querySelector('.strawberry-stage');
+      const coraCanvas = document.getElementById('cora-canvas');
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
 
-      // Build bottle silhouette mask once on load from empty-bottle.png (alpha > 8 + enclosed clear glass, inset ~6px)
-      let bottleMaskCanvas = null;
-      (function buildBottleMask() {
-        const img = new Image();
-        img.onload = () => {
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
-          juiceCanvas.width = w;
-          juiceCanvas.height = h;
+      const VIDEO_SRC = './cora.mp4';
 
-          const c = document.createElement('canvas');
-          c.width = w;
-          c.height = h;
-          const ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          const id = ctx.getImageData(0, 0, w, h);
-          const d = id.data;
-
-          // Flood-fill exterior (alpha <= 8 from image borders) so all interior including clear glass counts as inside
-          const exterior = new Uint8Array(w * h);
-          const stack = [];
-          for (let x = 0; x < w; x++) {
-            if (d[x * 4 + 3] <= 8) { exterior[x] = 1; stack.push(x); }
-            const bot = (h - 1) * w + x;
-            if (d[bot * 4 + 3] <= 8) { exterior[bot] = 1; stack.push(bot); }
-          }
-          for (let y = 1; y < h - 1; y++) {
-            const l = y * w;
-            if (d[l * 4 + 3] <= 8 && !exterior[l]) { exterior[l] = 1; stack.push(l); }
-            const ri = y * w + (w - 1);
-            if (d[ri * 4 + 3] <= 8 && !exterior[ri]) { exterior[ri] = 1; stack.push(ri); }
-          }
-          while (stack.length > 0) {
-            const idx = stack.pop();
-            const x = idx % w;
-            const y = (idx - x) / w;
-            if (x > 0 && !exterior[idx - 1] && d[(idx - 1) * 4 + 3] <= 8) { exterior[idx - 1] = 1; stack.push(idx - 1); }
-            if (x < w - 1 && !exterior[idx + 1] && d[(idx + 1) * 4 + 3] <= 8) { exterior[idx + 1] = 1; stack.push(idx + 1); }
-            if (y > 0 && !exterior[idx - w] && d[(idx - w) * 4 + 3] <= 8) { exterior[idx - w] = 1; stack.push(idx - w); }
-            if (y < h - 1 && !exterior[idx + w] && d[(idx + w) * 4 + 3] <= 8) { exterior[idx + w] = 1; stack.push(idx + w); }
-          }
-          const inside = new Uint8Array(w * h);
-          for (let i = 0; i < w * h; i++) {
-            inside[i] = (d[i * 4 + 3] > 8 || !exterior[i]) ? 1 : 0;
-          }
-
-          // Inset ~6px inside glass walls (~9px in 402px texture) and stop below pink cap
-          const r = 9;
-          const capY = Math.round(h * 0.116);
-          const out = ctx.createImageData(w, h);
-          const od = out.data;
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const idx = y * w + x;
-              let keep = y > capY && inside[idx] === 1;
-              if (keep) {
-                if (x < r || x >= w - r || y >= h - r ||
-                    !inside[y * w + (x - r)] || !inside[y * w + (x + r)] ||
-                    !inside[(y - r) * w + x] || !inside[(y + r) * w + x] ||
-                    !inside[(y - 6) * w + (x - 6)] || !inside[(y - 6) * w + (x + 6)] ||
-                    !inside[(y + 6) * w + (x - 6)] || !inside[(y + 6) * w + (x + 6)]) {
-                  keep = false;
-                }
-              }
-              if (keep) {
-                od[idx * 4 + 3] = 255;
-              }
-            }
-          }
-          ctx.putImageData(out, 0, 0);
-          bottleMaskCanvas = c;
-        };
-        img.src = './empty-bottle.png';
-      })();
-
-      function drawJuiceCanvas(fillT, now, reduced) {
-        const w = juiceCanvas.width;
-        const h = juiceCanvas.height;
-        juiceCtx.clearRect(0, 0, w, h);
-        if (fillT <= 0 || !bottleMaskCanvas) return;
-
-        // Rise from bottom (h) to ~12% from top (0.12 * h)
-        const baseY = h - (h * 0.88) * fillT;
-        const waveAmp = reduced ? 0 : 6.0; // ~4px visually on 663px bottle
-        const phase = (now / 2000) * Math.PI * 2;
-
-        juiceCtx.save();
-        juiceCtx.globalAlpha = 0.88;
-        const grad = juiceCtx.createLinearGradient(0, baseY - waveAmp, 0, h);
-        grad.addColorStop(0, '#8A2520');
-        grad.addColorStop(1, '#631112');
-
-        juiceCtx.beginPath();
-        const steps = 32;
-        for (let i = 0; i <= steps; i++) {
-          const x = (i / steps) * w;
-          const y = baseY + Math.sin((i / steps) * Math.PI * 2 + phase) * waveAmp;
-          if (i === 0) juiceCtx.moveTo(x, y);
-          else juiceCtx.lineTo(x, y);
-        }
-        juiceCtx.lineTo(w, h);
-        juiceCtx.lineTo(0, h);
-        juiceCtx.closePath();
-        juiceCtx.fillStyle = grad;
-        juiceCtx.fill();
-
-        // Thin darker line along the surface wave
-        juiceCtx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const x = (i / steps) * w;
-          const y = baseY + Math.sin((i / steps) * Math.PI * 2 + phase) * waveAmp;
-          if (i === 0) juiceCtx.moveTo(x, y);
-          else juiceCtx.lineTo(x, y);
-        }
-        juiceCtx.strokeStyle = '#4e0d0e';
-        juiceCtx.lineWidth = 2.5;
-        juiceCtx.stroke();
-
-        // Clip juice to the inset bottle silhouette mask
-        juiceCtx.globalAlpha = 1;
-        juiceCtx.globalCompositeOperation = 'destination-in';
-        juiceCtx.drawImage(bottleMaskCanvas, 0, 0);
-        juiceCtx.restore();
-      }
-
-      const gl = pourCanvas.getContext('webgl', {
+      const gl = coraCanvas.getContext('webgl', {
         premultipliedAlpha: true,
-        alpha: true,
+        alpha: false,
         antialias: false,
         preserveDrawingBuffer: true
       });
+      const fallback2d = gl ? null : coraCanvas.getContext('2d', { alpha: false });
 
       let glTex = null;
+      let uUvScaleLoc = null;
       let glReady = false;
 
       if (gl) {
         const vsSrc = `
           attribute vec2 p;
+          uniform vec2 uUvScale;
           varying vec2 v;
           void main() {
-            v = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+            v = vec2(0.5 + (p.x * 0.5) * uUvScale.x, 0.5 - (p.y * 0.5) * uUvScale.y);
             gl_Position = vec4(p, 0.0, 1.0);
           }
         `;
@@ -1303,12 +1103,7 @@
           uniform sampler2D T;
           varying vec2 v;
           void main() {
-            vec3 c = texture2D(T, v).rgb;
-            float d = c.g - max(c.r, c.b);
-            float a = 1. - smoothstep(.10, .38, d);
-            a *= 1. - smoothstep(0., .05, c.g - c.r) * smoothstep(-.06, 0., c.b - c.r);
-            c.g = min(c.g, max(c.r, c.b) * .96);
-            gl_FragColor = vec4(c * a, a);
+            gl_FragColor = texture2D(T, v);
           }
         `;
         const compile = (type, src) => {
@@ -1326,9 +1121,9 @@
         const buf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, 'p');
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const posLoc = gl.getAttribLocation(prog, 'p');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
         glTex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0);
@@ -1338,387 +1133,375 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.uniform1i(gl.getUniformLocation(prog, 'T'), 0);
+        uUvScaleLoc = gl.getUniformLocation(prog, 'uUvScale');
         glReady = true;
       }
 
-      const strawberryStageEl = strawberrySection.querySelector('.strawberry-stage');
-      const stillStrawberryEl = document.getElementById('still-strawberry');
-      const streamCanvas = document.getElementById('stream-canvas');
-      const streamCtx = streamCanvas.getContext('2d');
-      const DECODE_FPS = 25;
-      const STRAWBERRY_BOX = { bx: 1190, by: 216, bw: 561, bh: 653 };
-      const POUR_F0_BERRY = { cx: 0.3685, cy: 0.4927, wFrac: 0.3125 };
-
+      let decodedFrames = [];
       let totalFrames = 0;
-      let lastFrameIdx = 0;
-      const decodedFrames = [];
-      let measuredDripX = 0.40008;
-      let measuredDripBottomY = 0.99815;
-      const dripMetrics = {
-        rawDripX: null,
-        rawDripBottomY: null,
-        normX: measuredDripX,
-        normBottomY: measuredDripBottomY,
-        stageX: null,
-        stageBottomY: null,
-        pixelCount: 0
-      };
-      window.__CORA_DRIP = dripMetrics;
-
-      const decodeCanvas = document.createElement('canvas');
-      decodeCanvas.width = 960;
-      decodeCanvas.height = 540;
-      const decodeCtx = decodeCanvas.getContext('2d', { willReadFrequently: true });
-
-      const pourVideo = document.createElement('video');
-      pourVideo.muted = true;
-      pourVideo.playsInline = true;
-      pourVideo.preload = 'auto';
-      pourVideo.src = './pour.mp4';
-
       let targetP = 0;
       let currentP = 0;
       let lastDrawnIdx = -1;
-      let lastRenderedP = -1;
-      let lastRenderedReduced = null;
-      let isDecoding = false;
-      let decodeComplete = false;
-      let streamWasDrawn = false;
-      let juiceWasDrawn = false;
-      let lastMaskStr = '';
+      let lastCanvasW = 0;
+      let lastCanvasH = 0;
+      let wasInStrawberrySection = false;
 
-      function measureLastFrameDrip(ctx, w, h) {
-        // Scan bottom 40% of the 960x540 last frame once for red coulis pixels
-        const startY = Math.floor(h * 0.60);
-        const data = ctx.getImageData(0, startY, w, h - startY).data;
-        let sumX = 0;
-        let count = 0;
-        let maxY = startY;
-        const rows = h - startY;
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < w; x++) {
-            const i = (y * w + x) * 4;
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            if (r > 120 && g < 80 && b < 80 && r > g * 1.6) {
-              sumX += x;
-              count += 1;
-              const absY = startY + y;
-              if (absY > maxY) maxY = absY;
+      function syncCanvasSize() {
+        const vw = strawberryStageEl.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+        const vh = Math.max(1, stableH);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.round(vw * dpr);
+        const ch = Math.round(vh * dpr);
+        let resized = false;
+        if (cw > 0 && ch > 0 && (cw !== lastCanvasW || ch !== lastCanvasH)) {
+          coraCanvas.width = cw;
+          coraCanvas.height = ch;
+          if (glReady) gl.viewport(0, 0, cw, ch);
+          lastCanvasW = cw;
+          lastCanvasH = ch;
+          lastDrawnIdx = -1;
+          resized = true;
+        }
+        return { cw, ch, resized };
+      }
+
+      function drawFrameCover(bmp) {
+        const cw = coraCanvas.width;
+        const ch = coraCanvas.height;
+        if (!cw || !ch || !bmp) return;
+        const iw = bmp.width;
+        const ih = bmp.height;
+
+        if (glReady) {
+          const canvasAspect = cw / ch;
+          const vidAspect = iw / ih;
+          let uvScaleX = 1;
+          let uvScaleY = 1;
+          if (canvasAspect > vidAspect) {
+            uvScaleY = vidAspect / canvasAspect;
+          } else {
+            uvScaleX = canvasAspect / vidAspect;
+          }
+          gl.uniform2f(uUvScaleLoc, uvScaleX, uvScaleY);
+          gl.bindTexture(gl.TEXTURE_2D, glTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else if (fallback2d) {
+          const scale = Math.max(cw / iw, ch / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          fallback2d.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+        }
+      }
+
+      // Lightweight ISO BMFF (MP4) reader for single-pass WebCodecs VideoDecoder
+      function parseMp4VideoTrack(buffer) {
+        const view = new DataView(buffer);
+        const bytes = new Uint8Array(buffer);
+
+        function readType(pos) {
+          return String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+        }
+
+        function findBoxes(start, end) {
+          const list = [];
+          let pos = start;
+          while (pos + 8 <= end) {
+            let size = view.getUint32(pos);
+            const type = readType(pos + 4);
+            let hdr = 8;
+            if (size === 1) {
+              size = Number(view.getBigUint64(pos + 8));
+              hdr = 16;
+            } else if (size === 0) {
+              size = end - pos;
+            }
+            if (size < hdr || pos + size > end) break;
+            list.push({ type, start: pos + hdr, end: pos + size });
+            pos += size;
+          }
+          return list;
+        }
+
+        function firstChild(start, end, type) {
+          return findBoxes(start, end).find((b) => b.type === type) || null;
+        }
+
+        const moov = firstChild(0, buffer.byteLength, 'moov');
+        if (!moov) throw new Error('Missing moov box');
+
+        const traks = findBoxes(moov.start, moov.end).filter((b) => b.type === 'trak');
+        let videoStbl = null;
+        let timescale = 90000;
+        let durationTicks = 0;
+        let width = 0;
+        let height = 0;
+
+        for (const trak of traks) {
+          const mdia = firstChild(trak.start, trak.end, 'mdia');
+          if (!mdia) continue;
+          const hdlr = firstChild(mdia.start, mdia.end, 'hdlr');
+          if (!hdlr || readType(hdlr.start + 8) !== 'vide') continue;
+          const tkhd = firstChild(trak.start, trak.end, 'tkhd');
+          if (tkhd) {
+            const ver = view.getUint8(tkhd.start);
+            const wOff = tkhd.start + (ver === 1 ? 88 : 76);
+            width = view.getUint32(wOff) >>> 16;
+            height = view.getUint32(wOff + 4) >>> 16;
+          }
+          const mdhd = firstChild(mdia.start, mdia.end, 'mdhd');
+          if (mdhd) {
+            const ver = view.getUint8(mdhd.start);
+            timescale = view.getUint32(mdhd.start + (ver === 1 ? 20 : 12));
+            durationTicks = ver === 1
+              ? Number(view.getBigUint64(mdhd.start + 24))
+              : view.getUint32(mdhd.start + 16);
+          }
+          const minf = firstChild(mdia.start, mdia.end, 'minf');
+          videoStbl = minf ? firstChild(minf.start, minf.end, 'stbl') : null;
+          break;
+        }
+        if (!videoStbl) throw new Error('Missing video stbl');
+
+        const stsd = firstChild(videoStbl.start, videoStbl.end, 'stsd');
+        if (!stsd) throw new Error('Missing stsd');
+        const entryStart = stsd.start + 8;
+        const entrySize = view.getUint32(entryStart);
+        const avcC = firstChild(entryStart + 86, entryStart + entrySize, 'avcC');
+        if (!avcC) throw new Error('Missing avcC');
+        const avcCBytes = bytes.slice(avcC.start, avcC.end);
+        const hex2 = (n) => n.toString(16).padStart(2, '0');
+        const codec = `avc1.${hex2(avcCBytes[1])}${hex2(avcCBytes[2])}${hex2(avcCBytes[3])}`;
+
+        // Sample sizes (stsz)
+        const stsz = firstChild(videoStbl.start, videoStbl.end, 'stsz');
+        const fixedSize = view.getUint32(stsz.start + 4);
+        const sampleCount = view.getUint32(stsz.start + 8);
+        const sizes = new Uint32Array(sampleCount);
+        for (let i = 0; i < sampleCount; i++) {
+          sizes[i] = fixedSize || view.getUint32(stsz.start + 12 + i * 4);
+        }
+
+        // Chunk offsets (stco or co64)
+        const stco = firstChild(videoStbl.start, videoStbl.end, 'stco');
+        const co64 = firstChild(videoStbl.start, videoStbl.end, 'co64');
+        const chunkOffsets = [];
+        if (stco) {
+          const cnt = view.getUint32(stco.start + 4);
+          for (let i = 0; i < cnt; i++) chunkOffsets.push(view.getUint32(stco.start + 8 + i * 4));
+        } else if (co64) {
+          const cnt = view.getUint32(co64.start + 4);
+          for (let i = 0; i < cnt; i++) chunkOffsets.push(Number(view.getBigUint64(co64.start + 8 + i * 8)));
+        }
+
+        // Sample-to-chunk (stsc)
+        const stsc = firstChild(videoStbl.start, videoStbl.end, 'stsc');
+        const stscCount = view.getUint32(stsc.start + 4);
+        const stscEntries = [];
+        for (let i = 0; i < stscCount; i++) {
+          const base = stsc.start + 8 + i * 12;
+          stscEntries.push({
+            firstChunk: view.getUint32(base),
+            samplesPerChunk: view.getUint32(base + 4)
+          });
+        }
+
+        // Sample durations (stts)
+        const stts = firstChild(videoStbl.start, videoStbl.end, 'stts');
+        const sttsCount = view.getUint32(stts.start + 4);
+        const deltas = [];
+        for (let i = 0; i < sttsCount; i++) {
+          const cnt = view.getUint32(stts.start + 8 + i * 8);
+          const d = view.getUint32(stts.start + 12 + i * 8);
+          for (let j = 0; j < cnt; j++) deltas.push(d);
+        }
+
+        // Composition time offsets (ctts) for B-frame presentation order
+        const cttsOffsets = new Int32Array(sampleCount);
+        const ctts = firstChild(videoStbl.start, videoStbl.end, 'ctts');
+        if (ctts) {
+          const ver = view.getUint8(ctts.start);
+          const cnt = view.getUint32(ctts.start + 4);
+          let idx = 0;
+          for (let i = 0; i < cnt && idx < sampleCount; i++) {
+            const sampleCnt = view.getUint32(ctts.start + 8 + i * 8);
+            const off = ver === 1
+              ? view.getInt32(ctts.start + 12 + i * 8)
+              : view.getUint32(ctts.start + 12 + i * 8);
+            for (let j = 0; j < sampleCnt && idx < sampleCount; j++) {
+              cttsOffsets[idx++] = off;
             }
           }
         }
-        if (count > 0) {
-          const avgX = sumX / count;
-          measuredDripX = clamp(avgX / w, 0.05, 0.95);
-          measuredDripBottomY = clamp(maxY / h, 0.60, 1.0);
-          dripMetrics.rawDripX = Number(avgX.toFixed(2));
-          dripMetrics.rawDripBottomY = maxY;
-          dripMetrics.normX = Number(measuredDripX.toFixed(5));
-          dripMetrics.normBottomY = Number(measuredDripBottomY.toFixed(5));
-          dripMetrics.pixelCount = count;
-        }
-      }
 
-      function computeStageLayout(reduced) {
-        const vw = strawberryStageEl.clientWidth || document.documentElement.clientWidth || window.innerWidth;
-        const vh = Math.max(1, stableH);
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const isPortrait = vw <= 820 || (vh > vw && vw <= 1100);
-
-        const canvasCssH = isPortrait ? vh * 0.26 : vh * 0.28;
-        const canvasCssW = canvasCssH * (16 / 9);
-        let resized = false;
-
-        if (pourCanvas.style.width !== `${canvasCssW.toFixed(2)}px` || pourCanvas.style.height !== `${canvasCssH.toFixed(2)}px`) {
-          pourCanvas.style.width = `${canvasCssW.toFixed(2)}px`;
-          pourCanvas.style.height = `${canvasCssH.toFixed(2)}px`;
-        }
-
-        const backingW = Math.min(Math.round(Math.max(canvasCssW * dpr, 960)), 1920);
-        const backingH = Math.round(backingW * (9 / 16));
-        if (backingW > 0 && (pourCanvas.width !== backingW || pourCanvas.height !== backingH)) {
-          pourCanvas.width = backingW;
-          pourCanvas.height = backingH;
-          if (gl) gl.viewport(0, 0, backingW, backingH);
-          resized = true;
-        }
-
-        const streamW = Math.round(vw * dpr);
-        const streamH = Math.round(vh * dpr);
-        if (streamW > 0 && (streamCanvas.width !== streamW || streamCanvas.height !== streamH)) {
-          streamCanvas.width = streamW;
-          streamCanvas.height = streamH;
-          resized = true;
-        }
-
-        const bottleBottomOffset = isPortrait ? 14 : 14 * currentU;
-        const bottleH = bottleUnitEl.offsetHeight || (isPortrait
-          ? Math.min(vh * 0.52, vw * 0.56 * 987 / 402)
-          : Math.min(vh * 0.60, 300 * currentU * 987 / 402));
-        const restDripY = isPortrait ? vh * 0.382 : vh * 0.338;
-        const restTx = vw * 0.5 - measuredDripX * canvasCssW;
-        const restTy = restDripY - measuredDripBottomY * canvasCssH;
-        const restDripStageX = restTx + measuredDripX * canvasCssW;
-        const restDripStageBottomY = restTy + measuredDripBottomY * canvasCssH;
-        dripMetrics.stageX = Number(restDripStageX.toFixed(2));
-        dripMetrics.stageBottomY = Number(restDripStageBottomY.toFixed(2));
-
-        // Place bottle directly beneath dripBottomY, centred on dripX
-        const neckGap = isPortrait ? 48 : Math.round(42 * currentU);
-        const maxBottleTopY = vh - bottleH - bottleBottomOffset;
-        const bottleTopY = Math.min(restDripStageBottomY + neckGap, maxBottleTopY);
-        bottleUnitEl.style.left = `${restDripStageX.toFixed(2)}px`;
-        bottleUnitEl.style.top = `${bottleTopY.toFixed(2)}px`;
-
-        let stillW;
-        let stillH;
-        let stillCenterY;
-        const navClearY = isPortrait ? 102 : 82;
-        if (reduced) {
-          const maxReducedH = Math.max(120, bottleTopY - navClearY - 34);
-          stillH = Math.min(maxReducedH, isPortrait ? 240 : 250);
-          stillW = stillH * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh);
-          stillCenterY = navClearY + stillH * 0.5;
+        // Sync samples (stss)
+        const keyframes = new Set();
+        const stss = firstChild(videoStbl.start, videoStbl.end, 'stss');
+        if (stss) {
+          const cnt = view.getUint32(stss.start + 4);
+          for (let i = 0; i < cnt; i++) keyframes.add(view.getUint32(stss.start + 8 + i * 4) - 1);
         } else {
-          stillW = isPortrait
-            ? Math.min(vw * 0.72, vh * 0.42 * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh))
-            : Math.min(520 * currentU, vh * 0.72 * (STRAWBERRY_BOX.bw / STRAWBERRY_BOX.bh));
-          stillH = stillW * (STRAWBERRY_BOX.bh / STRAWBERRY_BOX.bw);
-          stillCenterY = isPortrait
-            ? (navClearY + stillH * 0.5)
-            : Math.max(navClearY + stillH * 0.5, vh * 0.40);
+          for (let i = 0; i < sampleCount; i++) keyframes.add(i);
         }
 
-        const cropScale = stillW / STRAWBERRY_BOX.bw;
-        const bgSize = 2048 * cropScale;
-        stillStrawberryEl.style.width = `${stillW.toFixed(2)}px`;
-        stillStrawberryEl.style.height = `${stillH.toFixed(2)}px`;
-        stillStrawberryEl.style.left = `${(vw * 0.5 - stillW * 0.5).toFixed(2)}px`;
-        stillStrawberryEl.style.top = `${(stillCenterY - stillH * 0.5).toFixed(2)}px`;
-        stillStrawberryEl.style.backgroundSize = `${bgSize.toFixed(2)}px ${bgSize.toFixed(2)}px`;
-        stillStrawberryEl.style.backgroundPosition = `${(-STRAWBERRY_BOX.bx * cropScale).toFixed(2)}px ${(-STRAWBERRY_BOX.by * cropScale).toFixed(2)}px`;
+        // Build sample table in decode order with true presentation timestamps (PTS)
+        const samples = [];
+        let sampleIdx = 0;
+        let dtsTicks = 0;
+        for (let c = 0; c < chunkOffsets.length && sampleIdx < sampleCount; c++) {
+          const chunkNum = c + 1;
+          let spc = stscEntries[0].samplesPerChunk;
+          for (let e = 0; e < stscEntries.length; e++) {
+            if (chunkNum >= stscEntries[e].firstChunk) spc = stscEntries[e].samplesPerChunk;
+          }
+          let offset = chunkOffsets[c];
+          for (let s = 0; s < spc && sampleIdx < sampleCount; s++) {
+            const size = sizes[sampleIdx];
+            const durTick = deltas[sampleIdx] || deltas[deltas.length - 1] || 1;
+            const ptsTick = dtsTicks + cttsOffsets[sampleIdx];
+            samples.push({
+              offset,
+              size,
+              isKey: keyframes.has(sampleIdx),
+              timestamp: Math.round((ptsTick / timescale) * 1e6),
+              duration: Math.round((durTick / timescale) * 1e6)
+            });
+            offset += size;
+            dtsTicks += durTick;
+            sampleIdx++;
+          }
+        }
 
-        return {
-          vw, vh, dpr, isPortrait,
-          canvasCssW, canvasCssH,
-          bottleH, bottleBottomOffset, bottleTopY,
-          stillW, stillH, stillCenterY,
-          restDripY: restDripStageBottomY, restDripStageX, resized
-        };
+        return { codec, description: avcCBytes, width, height, durationTicks, timescale, samples };
       }
 
-      function drawBitmapFrame(bmp, idx) {
-        if (!glReady || !bmp) return;
-        gl.bindTexture(gl.TEXTURE_2D, glTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        lastDrawnIdx = idx;
+      async function decodeWithWebCodecs() {
+        const res = await fetch(VIDEO_SRC);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buffer = await res.arrayBuffer();
+        const track = parseMp4VideoTrack(buffer);
+        const count = track.samples.length;
+        totalFrames = count;
+        decodedFrames = new Array(count).fill(null);
+
+        // Map each presentation timestamp to its true display frame index (handles B-frames)
+        const sortedPts = track.samples.map((s) => s.timestamp).sort((a, b) => a - b);
+        const ptsToIdx = new Map();
+        for (let i = 0; i < sortedPts.length; i++) {
+          ptsToIdx.set(sortedPts[i], i);
+        }
+
+        let fallbackOutIdx = 0;
+        const bitmapPromises = [];
+
+        const decoder = new VideoDecoder({
+          output: (videoFrame) => {
+            const idx = ptsToIdx.has(videoFrame.timestamp) ? ptsToIdx.get(videoFrame.timestamp) : fallbackOutIdx;
+            fallbackOutIdx++;
+            // Decode at full native resolution (no downscale)
+            const p = createImageBitmap(videoFrame).then((bmp) => {
+              decodedFrames[idx] = bmp;
+              if (idx === 0 && lastDrawnIdx === -1) {
+                syncCanvasSize();
+                drawFrameCover(bmp);
+                lastDrawnIdx = 0;
+              }
+            });
+            bitmapPromises.push(p);
+            videoFrame.close();
+          },
+          error: (err) => {
+            console.error('VideoDecoder error:', err);
+          }
+        });
+
+        decoder.configure({
+          codec: track.codec,
+          codedWidth: track.width,
+          codedHeight: track.height,
+          description: track.description
+        });
+
+        const raw = new Uint8Array(buffer);
+        for (let i = 0; i < count; i++) {
+          const s = track.samples[i];
+          decoder.decode(new EncodedVideoChunk({
+            type: s.isKey ? 'key' : 'delta',
+            timestamp: s.timestamp,
+            duration: s.duration,
+            data: raw.subarray(s.offset, s.offset + s.size)
+          }));
+        }
+
+        await decoder.flush();
+        decoder.close();
+        await Promise.all(bitmapPromises);
       }
 
-      function seekVideoTo(timeSec) {
-        return new Promise((resolve) => {
-          const maxT = Number.isFinite(pourVideo.duration) ? Math.max(0, pourVideo.duration - 0.001) : 0;
-          const t = clamp(timeSec, 0, maxT);
-          if (Math.abs(pourVideo.currentTime - t) < 0.001 && pourVideo.readyState >= 2) {
+      async function decodeWithVideoFallback() {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.src = VIDEO_SRC;
+
+        await new Promise((resolve, reject) => {
+          video.addEventListener('loadeddata', resolve, { once: true });
+          video.addEventListener('error', () => reject(new Error('Video load failed')), { once: true });
+        });
+
+        const dur = video.duration;
+        const fps = 24;
+        const count = Math.max(2, Math.round(dur * fps));
+        const outW = video.videoWidth || 848;
+        const outH = video.videoHeight || 478;
+
+        const off = document.createElement('canvas');
+        off.width = outW;
+        off.height = outH;
+        const offCtx = off.getContext('2d');
+
+        totalFrames = count;
+        decodedFrames = new Array(count).fill(null);
+
+        const seekTo = (t) => new Promise((resolve) => {
+          const clamped = clamp(t, 0, Math.max(0, dur - 0.001));
+          if (Math.abs(video.currentTime - clamped) < 0.001) {
             resolve();
             return;
           }
-          const onSeeked = () => {
-            pourVideo.removeEventListener('seeked', onSeeked);
-            resolve();
-          };
-          pourVideo.addEventListener('seeked', onSeeked, { once: true });
-          pourVideo.currentTime = t;
+          video.addEventListener('seeked', resolve, { once: true });
+          video.currentTime = clamped;
         });
+
+        for (let i = 0; i < count; i++) {
+          await seekTo((i / (count - 1)) * dur);
+          offCtx.drawImage(video, 0, 0, outW, outH);
+          const bmp = await createImageBitmap(off);
+          decodedFrames[i] = bmp;
+          if (i === 0 && lastDrawnIdx === -1) {
+            syncCanvasSize();
+            drawFrameCover(bmp);
+            lastDrawnIdx = 0;
+          }
+        }
+        video.pause();
       }
 
-      async function decodePourFrames() {
-        if (isDecoding || decodeComplete) return;
-        if (!Number.isFinite(pourVideo.duration) || pourVideo.duration <= 0) return;
-        isDecoding = true;
-        try {
-          const dur = pourVideo.duration;
-          totalFrames = Math.max(2, Math.floor(dur * DECODE_FPS) + 1);
-          lastFrameIdx = totalFrames - 1;
-          decodedFrames.length = totalFrames;
-          for (let i = 0; i < totalFrames; i++) decodedFrames[i] = null;
-
-          // Frame 0 first -> ready immediately for cross-fade at P = 0.25
-          await seekVideoTo(0);
-          decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
-          const firstBmp = await createImageBitmap(decodeCanvas);
-          decodedFrames[0] = firstBmp;
-          if (lastDrawnIdx === -1) {
-            computeStageLayout(reducedMotionQuery.matches);
-            drawBitmapFrame(firstBmp, 0);
-            lastRenderedP = -1;
+      async function initCoraVideo() {
+        syncCanvasSize();
+        if (typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function') {
+          try {
+            await decodeWithWebCodecs();
+            return;
+          } catch (err) {
+            console.warn('WebCodecs decode unavailable, using fallback:', err);
           }
-
-          // Last frame next -> measure exact drip X from real pixels right away
-          await seekVideoTo(dur);
-          decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
-          measureLastFrameDrip(decodeCtx, 960, 540);
-          decodedFrames[lastFrameIdx] = await createImageBitmap(decodeCanvas);
-          lastRenderedP = -1;
-
-          // Pass 1: even indices
-          for (let i = 2; i < lastFrameIdx; i += 2) {
-            await seekVideoTo(i / DECODE_FPS);
-            decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
-            decodedFrames[i] = await createImageBitmap(decodeCanvas);
-          }
-
-          // Pass 2: odd indices to complete full 25 fps ImageBitmap cache
-          for (let i = 1; i < lastFrameIdx; i += 2) {
-            await seekVideoTo(i / DECODE_FPS);
-            decodeCtx.drawImage(pourVideo, 0, 0, 960, 540);
-            decodedFrames[i] = await createImageBitmap(decodeCanvas);
-          }
-
-          decodeComplete = true;
-          lastRenderedP = -1;
-          pourVideo.pause();
-        } finally {
-          isDecoding = false;
         }
+        await decodeWithVideoFallback();
       }
 
-      if (pourVideo.readyState >= 2 && Number.isFinite(pourVideo.duration) && pourVideo.duration > 0) {
-        decodePourFrames();
-      } else {
-        pourVideo.addEventListener('loadeddata', decodePourFrames, { once: true });
-      }
-
-      function drawStreamCanvas(P, now, reduced, layout, dripX, dripBottomY, fillT) {
-        const { vw, vh, dpr, bottleH, bottleTopY, stillCenterY, stillH } = layout;
-        const shouldDraw = reduced || P >= 0.45;
-        if (!shouldDraw) {
-          if (streamWasDrawn) {
-            streamCtx.clearRect(0, 0, streamCanvas.width, streamCanvas.height);
-            streamWasDrawn = false;
-          }
-          return;
-        }
-
-        const startX = dripX;
-        const overlapUp = reduced ? 16 : 14;
-        const anchorY = reduced ? (stillCenterY + stillH * 0.44) : dripBottomY;
-        const startY = anchorY - overlapUp;
-        const bottleBottomY = bottleTopY + bottleH;
-
-        let endY;
-        let streamWidth = 14;
-        let waveAmp = reduced ? 0 : 2.0;
-        let drawDropletCap = false;
-
-        if (reduced) {
-          endY = bottleTopY + 18;
-          streamWidth = 12;
-          waveAmp = 0;
-        } else if (P < 0.60) {
-          // Part 2 (0.45 -> 0.60): stream falls straight from held drip point into the bottle cap/neck
-          const dropT = easeOutQuad(ramp(P, 0.45, 0.54));
-          endY = anchorY + (bottleTopY + 16 - anchorY) * dropT;
-          drawDropletCap = P < 0.52;
-          streamWidth = 14;
-        } else {
-          // Part 3 (0.60 -> 1.00): pours straight through the clear glass down into the rising juice surface
-          const fillProg = easeOutQuad(ramp(P, 0.60, 1.00));
-          const juiceSurfaceY = bottleBottomY - bottleH * 0.88 * fillT;
-          const maxFloorY = bottleBottomY - bottleH * 0.04;
-          endY = Math.min(maxFloorY, Math.max(bottleTopY + 14, juiceSurfaceY + 10));
-          streamWidth = 14 - 3.5 * fillProg;
-        }
-
-        const topHalfW = streamWidth * 0.52;
-        const bodyHalfW = streamWidth * 0.5;
-        const span = Math.max(1, endY - startY);
-        const phase = (now / 360) * Math.PI * 2;
-        const steps = 32;
-
-        streamCtx.save();
-        streamCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        streamCtx.clearRect(0, 0, vw, vh);
-
-        const grad = streamCtx.createLinearGradient(0, startY, 0, endY);
-        if (reduced) {
-          grad.addColorStop(0, '#8A2520');
-          grad.addColorStop(1, '#631112');
-        } else {
-          grad.addColorStop(0, 'rgba(138, 37, 32, 0)');
-          grad.addColorStop(Math.min(0.28, (overlapUp + 4) / span), '#8A2520');
-          grad.addColorStop(1, '#631112');
-        }
-
-        const leftPts = [];
-        const rightPts = [];
-        let tipX = startX;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const y = startY + span * t;
-          const distBelowAnchor = Math.max(0, y - anchorY);
-          const env = ramp(distBelowAnchor, 0, 24);
-          const sway = Math.sin(t * Math.PI * 2.2 - phase) * waveAmp * env;
-          const cx = startX + sway;
-          const blendTop = 1 - ramp(y - startY, 0, overlapUp + 12);
-          const hw = bodyHalfW + (topHalfW - bodyHalfW) * blendTop;
-          leftPts.push([cx - hw, y]);
-          rightPts.push([cx + hw, y]);
-          if (i === steps) tipX = cx;
-        }
-
-        streamCtx.beginPath();
-        streamCtx.moveTo(leftPts[0][0], leftPts[0][1]);
-        for (let i = 1; i <= steps; i++) {
-          streamCtx.lineTo(leftPts[i][0], leftPts[i][1]);
-        }
-        if (drawDropletCap) {
-          streamCtx.arc(tipX, endY, bodyHalfW, Math.PI, 0, true);
-        } else {
-          streamCtx.lineTo(rightPts[steps][0], rightPts[steps][1]);
-        }
-        for (let i = steps - 1; i >= 0; i--) {
-          streamCtx.lineTo(rightPts[i][0], rightPts[i][1]);
-        }
-        streamCtx.closePath();
-        streamCtx.fillStyle = grad;
-        streamCtx.fill();
-
-        // Subtle vertical specular highlight so stream blends with glossy video coulis
-        const hlGrad = streamCtx.createLinearGradient(0, startY, 0, endY);
-        if (reduced) {
-          hlGrad.addColorStop(0, 'rgba(255, 215, 205, 0.22)');
-          hlGrad.addColorStop(1, 'rgba(255, 215, 205, 0.14)');
-        } else {
-          hlGrad.addColorStop(0, 'rgba(255, 215, 205, 0)');
-          hlGrad.addColorStop(Math.min(0.35, (overlapUp + 8) / span), 'rgba(255, 215, 205, 0.24)');
-          hlGrad.addColorStop(1, 'rgba(255, 215, 205, 0.16)');
-        }
-        streamCtx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const y = startY + span * t;
-          const distBelowAnchor = Math.max(0, y - anchorY);
-          const env = ramp(distBelowAnchor, 0, 24);
-          const sway = Math.sin(t * Math.PI * 2.2 - phase) * waveAmp * env;
-          const hx = startX + sway - bodyHalfW * 0.25;
-          if (i === 0) streamCtx.moveTo(hx, y);
-          else streamCtx.lineTo(hx, y);
-        }
-        streamCtx.strokeStyle = hlGrad;
-        streamCtx.lineWidth = Math.max(1.5, streamWidth * 0.16);
-        streamCtx.lineCap = 'round';
-        streamCtx.stroke();
-
-        streamCtx.restore();
-        streamWasDrawn = true;
-      }
-
-      let wasInStrawberrySection = false;
+      initCoraVideo();
 
       function computeTargetP() {
         const vh = Math.max(1, stableH);
@@ -1738,7 +1521,7 @@
 
       window.addEventListener('scroll', computeTargetP, { passive: true });
       window.addEventListener('resize', () => {
-        lastRenderedP = -1;
+        syncCanvasSize();
         computeTargetP();
       });
       computeTargetP();
@@ -1751,18 +1534,11 @@
         }
       }, { passive: false });
 
-      function updateStrawberrySection(now) {
-        const reduced = reducedMotionQuery.matches;
-        const layout = computeStageLayout(reduced);
-        const { vw, vh, canvasCssW, canvasCssH, bottleH, bottleTopY, stillW, stillCenterY, restDripY, restDripStageX, resized } = layout;
+      function updateStrawberrySection() {
+        syncCanvasSize();
 
-        if (resized) {
-          lastDrawnIdx = -1;
-          lastRenderedP = -1;
-        }
-
-        if (reduced) {
-          currentP = 1;
+        if (reducedMotionQuery.matches) {
+          currentP = targetP;
         } else {
           currentP += (targetP - currentP) * 0.15;
           if (Math.abs(targetP - currentP) < 0.0001) {
@@ -1770,108 +1546,25 @@
           }
         }
 
-        // Determine desired video frame index for Part 1B (0.25 -> 0.45)
-        let drawIdx = 0;
-        let frameBmp = null;
-        if (!reduced && totalFrames > 1) {
-          const meltT = clamp((currentP - 0.25) / 0.20, 0, 1);
-          const targetIdx = clamp(Math.round(meltT * lastFrameIdx), 0, lastFrameIdx);
-          drawIdx = targetIdx;
-          frameBmp = decodedFrames[drawIdx];
-          if (!frameBmp) {
+        if (totalFrames > 0) {
+          const targetIdx = clamp(Math.round(currentP * (totalFrames - 1)), 0, totalFrames - 1);
+          let drawIdx = targetIdx;
+          let bmp = decodedFrames[drawIdx];
+          if (!bmp) {
             for (let k = drawIdx - 1; k >= 0; k--) {
               if (decodedFrames[k]) {
                 drawIdx = k;
-                frameBmp = decodedFrames[k];
+                bmp = decodedFrames[k];
                 break;
               }
             }
           }
+          if (bmp && drawIdx !== lastDrawnIdx) {
+            drawFrameCover(bmp);
+            lastDrawnIdx = drawIdx;
+          }
         }
 
-        const pChanged = Math.abs(currentP - lastRenderedP) > 0.00005 || reduced !== lastRenderedReduced;
-        const frameChanged = !reduced && glReady && frameBmp && drawIdx !== lastDrawnIdx;
-        const streamAnimating = !reduced && currentP >= 0.45;
-        const juiceAnimating = !reduced && currentP > 0.60;
-
-        if (!pChanged && !frameChanged && !streamAnimating && !juiceAnimating) {
-          requestAnimationFrame(updateStrawberrySection);
-          return;
-        }
-
-        if (reduced) {
-          // REDUCED MOTION: front-facing strawberry, static straight stream, full bottle, no wave/melt/rotation
-          stillStrawberryEl.style.opacity = '1';
-          stillStrawberryEl.style.transform = 'scaleX(-1) rotateY(0deg)';
-
-          pourCanvas.style.opacity = '0';
-
-          bottleUnitEl.style.opacity = '1';
-          bottleUnitEl.style.transform = 'translateX(-50%) translateY(0)';
-
-          drawJuiceCanvas(1, now, true);
-          juiceWasDrawn = true;
-          drawStreamCanvas(1, now, true, layout, restDripStageX, restDripY, 1);
-        } else {
-          // PART 1 (0.00 -> 0.25): Big strawberry rotates 360° around vertical axis; stops facing front at 0.25
-          // scaleX(-1) matches pour.mp4 frame 0's silhouette orientation so cross-fade (0.25 -> 0.27) aligns seamlessly
-          const rotDeg = clamp(currentP / 0.25, 0, 1) * 360;
-          const xfT = ramp(currentP, 0.25, 0.27);
-          const stillOpacity = currentP <= 0.25 ? 1 : 1 - xfT;
-          const stillScale = currentP <= 0.25 ? 1 : 1 - 0.28 * xfT;
-          stillStrawberryEl.style.opacity = stillOpacity.toFixed(3);
-          stillStrawberryEl.style.transform = `scale(${stillScale.toFixed(4)}) scaleX(-1) rotateY(${rotDeg.toFixed(2)}deg)`;
-
-          // PART 1B (0.25 -> 0.45): Cross-fade in, glide from berry center to pouring anchor, fade out strawberry body
-          const glideT = easeOutQuad(ramp(currentP, 0.26, 0.44));
-          const startScale = clamp((stillW * 0.72) / (POUR_F0_BERRY.wFrac * canvasCssW), 1.0, 2.8);
-          const sc = startScale + (1 - startScale) * glideT;
-          const anchorNX = POUR_F0_BERRY.cx + (measuredDripX - POUR_F0_BERRY.cx) * glideT;
-          const anchorNY = POUR_F0_BERRY.cy + (measuredDripBottomY - POUR_F0_BERRY.cy) * glideT;
-          const anchorScreenY = stillCenterY + (restDripY - stillCenterY) * glideT;
-          const tx = vw * 0.5 - anchorNX * canvasCssW * sc;
-          const ty = anchorScreenY - anchorNY * canvasCssH * sc;
-          const stageDripX = tx + measuredDripX * canvasCssW * sc;
-          const stageDripBottomY = ty + measuredDripBottomY * canvasCssH * sc;
-
-          pourCanvas.style.opacity = currentP < 0.25 ? '0' : xfT.toFixed(3);
-          pourCanvas.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${sc.toFixed(4)})`;
-
-          // Fade out melting strawberry body over 0.27 -> 0.42 so only the falling coulis stream remains below the nav
-          const bodyFadeT = ramp(currentP, 0.27, 0.42);
-          const maskStr = bodyFadeT <= 0.001
-            ? 'none'
-            : `linear-gradient(180deg, transparent 0%, transparent ${(bodyFadeT * 30).toFixed(1)}%, #000 ${(bodyFadeT * 54).toFixed(1)}%, #000 92%, transparent 100%)`;
-          if (maskStr !== lastMaskStr) {
-            pourCanvas.style.webkitMaskImage = maskStr;
-            pourCanvas.style.maskImage = maskStr;
-            lastMaskStr = maskStr;
-          }
-
-          if (frameChanged) {
-            drawBitmapFrame(frameBmp, drawIdx);
-          }
-
-          // PART 2 (0.45 -> 0.60): Bottle rises from below bottom edge to right under dripBottomY, centred on dripX
-          const bottleIn = ramp(currentP, 0.45, 0.60);
-          const bottleEase = easeOutQuad(bottleIn);
-          const bottleRisePx = (1 - bottleEase) * (vh - bottleTopY + 40);
-          bottleUnitEl.style.opacity = ramp(currentP, 0.45, 0.50).toFixed(3);
-          bottleUnitEl.style.transform = `translateX(-50%) translateY(${bottleRisePx.toFixed(2)}px)`;
-
-          // PART 3 (0.60 -> 1.00): Juice rises bottom -> ~12% from top (ease-out) with 2s wave
-          const fillT = easeOutQuad(ramp(currentP, 0.60, 1.00));
-          if (fillT > 0 || juiceWasDrawn) {
-            drawJuiceCanvas(fillT, now, false);
-            juiceWasDrawn = fillT > 0;
-          }
-
-          // Continuous wavy stream from measured dripBottomY straight down into the bottle neck (Part 2 & 3)
-          drawStreamCanvas(currentP, now, false, layout, stageDripX, stageDripBottomY, fillT);
-        }
-
-        lastRenderedP = currentP;
-        lastRenderedReduced = reduced;
         requestAnimationFrame(updateStrawberrySection);
       }
 
