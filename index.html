@@ -399,7 +399,7 @@
     }
 
     /* ============================================================
-       PART B: STRAWBERRY SECTION (pinned 300vh, cora.mp4 frame scrub)
+       PART B: STRAWBERRY SECTION (pinned 300vh, coraex-1080p-sharp.mp4)
        ============================================================ */
     .strawberry-section {
       position: relative;
@@ -411,18 +411,516 @@
     .strawberry-stage {
       position: sticky;
       top: 0;
+      width: 100%;
       height: var(--H);
+      margin: 0;
+      padding: 0;
       background: #F2AFC0;
       overflow: hidden;
     }
 
     #cora-canvas {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
+      margin: 0;
+      padding: 0;
+      object-fit: cover;
+      object-position: center center;
       display: block;
       pointer-events: none;
+    }
+
+    /* ============================================================
+       PART C: SPECIALTY DRINKS SECTION (pinned 200vh, ID cards)
+       ============================================================ */
+    .specialty-section {
+      --cu: var(--u);
+      position: relative;
+      width: 100%;
+      height: calc(2 * var(--H));
+      background: radial-gradient(ellipse 75% 70% at 50% 50%, #2c1012 0%, #1e0708 100%);
+    }
+
+    .specialty-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: var(--H);
+      margin: 0;
+      padding: calc(88 * var(--n)) 12px calc(24 * var(--n));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(28 * var(--cu));
+      overflow: hidden;
+    }
+
+    .specialty-heading {
+      margin: 0;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 500;
+      font-optical-sizing: none;
+      font-variation-settings: 'opsz' 11;
+      font-size: clamp(28px, calc(46 * var(--cu)), 52px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #F8EEE6;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .specialty-deck {
+      position: relative;
+      width: 100%;
+      max-width: calc(1408 * var(--cu));
+      height: calc(429 * var(--cu));
+      flex-shrink: 0;
+    }
+
+    .specialty-pair {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(48 * var(--cu));
+      pointer-events: none;
+    }
+
+    .id-card-slot {
+      width: calc(680 * var(--cu));
+      height: calc(429 * var(--cu));
+      flex-shrink: 0;
+      will-change: transform, opacity;
+    }
+
+    .id-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: calc(22 * var(--cu)) calc(26 * var(--cu)) calc(20 * var(--cu));
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--card-light) 0%, var(--card-bg) 100%);
+      color: #2A0E0C;
+      border: 0;
+      box-shadow:
+        0 30px 60px rgba(42, 14, 12, 0.18),
+        inset 0 0 0 1px rgba(42, 14, 12, 0.20);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: auto;
+      overflow: hidden;
+      transition: transform 300ms ease, box-shadow 300ms ease;
+    }
+
+    .id-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 18% 58%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 56%);
+      pointer-events: none;
+    }
+
+    .id-card::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 60%;
+      height: 140%;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0) 80%);
+      transform: translateX(-120%) skewX(-18deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .id-card.is-sheen::after {
+      animation: cardSheen 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardSheen {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(340%) skewX(-18deg); }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .id-card:hover {
+        transform: translateY(-6px);
+        box-shadow:
+          0 36px 68px rgba(42, 14, 12, 0.24),
+          inset 0 0 0 1px rgba(42, 14, 12, 0.24);
+      }
+
+      .id-card:hover .id-card-bottle {
+        transform: scale(1.03);
+      }
+    }
+
+    .id-card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: calc(10 * var(--cu));
+      border-bottom: 1px solid rgba(42, 14, 12, 0.16);
+      flex-shrink: 0;
+    }
+
+    .id-card-brand {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: calc(24 * var(--cu));
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #2A0E0C;
+    }
+
+    .id-card-num {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: calc(11.5 * var(--cu));
+      line-height: 1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(42, 14, 12, 0.72);
+    }
+
+    .id-card-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--cu));
+      padding-top: calc(12 * var(--cu));
+      min-height: 0;
+    }
+
+    .id-card-visual {
+      position: relative;
+      width: calc(210 * var(--cu));
+      height: calc(312 * var(--cu));
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .id-card-halo {
+      position: absolute;
+      width: calc(202 * var(--cu));
+      height: calc(202 * var(--cu));
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 66%, rgba(255, 255, 255, 0.14) 100%);
+      box-shadow:
+        0 calc(16 * var(--cu)) calc(28 * var(--cu)) rgba(42, 14, 12, 0.10),
+        inset 0 0 0 1px rgba(42, 14, 12, 0.08);
+    }
+
+    .id-card-bottle {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 calc(14 * var(--cu)) calc(18 * var(--cu)) rgba(42, 14, 12, 0.22));
+      transition: transform 300ms ease;
+    }
+
+    .id-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(5 * var(--cu));
+    }
+
+    .id-card-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: calc(11 * var(--cu));
+      line-height: 1;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(42, 14, 12, 0.68);
+    }
+
+    .id-card-title {
+      margin: 0;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 500;
+      font-optical-sizing: none;
+      font-variation-settings: 'opsz' 11;
+      font-size: calc(64 * var(--cu));
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: #2A0E0C;
+    }
+
+    .id-card-tagline {
+      margin: calc(2 * var(--cu)) 0 0;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: calc(17.5 * var(--cu));
+      line-height: 1.2;
+      color: rgba(42, 14, 12, 0.90);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .id-card-desc {
+      margin: calc(2 * var(--cu)) 0 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 400;
+      font-size: calc(15 * var(--cu));
+      line-height: 1.5;
+      color: rgba(42, 14, 12, 0.88);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .id-card-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(6 * var(--cu));
+      margin-top: calc(4 * var(--cu));
+    }
+
+    .id-card-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: calc(4 * var(--cu)) calc(10 * var(--cu));
+      border-radius: 999px;
+      border: 1px solid rgba(42, 14, 12, 0.30);
+      background: rgba(255, 255, 255, 0.24);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: calc(12.5 * var(--cu));
+      line-height: 1.1;
+      color: #2A0E0C;
+      white-space: nowrap;
+    }
+
+    .id-card-divider {
+      width: 100%;
+      height: 1px;
+      margin: calc(6 * var(--cu)) 0 calc(2 * var(--cu));
+      background: rgba(42, 14, 12, 0.18);
+      border: 0;
+    }
+
+    .id-card-why-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: calc(11 * var(--cu));
+      line-height: 1.1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(42, 14, 12, 0.68);
+    }
+
+    .id-card-why {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 400;
+      font-size: calc(13.5 * var(--cu));
+      line-height: 1.3;
+      color: #2A0E0C;
+    }
+
+    .id-card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: calc(6 * var(--cu));
+      padding: calc(8 * var(--cu)) calc(20 * var(--cu));
+      border-radius: 999px;
+      border: 2px solid #2A0E0C;
+      background: transparent;
+      color: #2A0E0C;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: calc(14.5 * var(--cu));
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .id-card-cta:hover,
+    .id-card-cta:focus-visible {
+      background: #2A0E0C;
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    /* Tablet: cards about 80% of screen width, stacked cleanly */
+    @media (min-width: 641px) and (max-width: 1100px) {
+      .specialty-section {
+        --cu: calc(min(80vw, calc((var(--H) - 180px) * 1.586 / 2)) / 680);
+      }
+
+      .specialty-stage {
+        padding: 96px 0 24px;
+        gap: 20px;
+      }
+
+      .specialty-heading {
+        font-size: clamp(26px, 4.4vw, 40px);
+      }
+
+      .specialty-deck {
+        width: 100%;
+        max-width: none;
+        height: calc(858 * var(--cu) + 24px);
+      }
+
+      .specialty-pair {
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .id-card-slot {
+        width: calc(680 * var(--cu));
+        height: calc(429 * var(--cu));
+      }
+    }
+
+    /* Phone: one card at a time, 90% of screen width */
+    @media (max-width: 640px) {
+      .specialty-section {
+        --cu: 0.9px;
+      }
+
+      .specialty-stage {
+        padding: 106px 0 22px;
+        gap: 14px;
+        justify-content: center;
+      }
+
+      .specialty-heading {
+        font-size: clamp(24px, 6.8vw, 32px);
+      }
+
+      .specialty-deck {
+        width: 100%;
+        max-width: none;
+        height: min(calc(var(--H) - 178px), 560px);
+      }
+
+      .specialty-pair {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .id-card-slot {
+        position: absolute;
+        width: 90%;
+        max-width: 390px;
+        height: auto;
+      }
+
+      .id-card {
+        border-radius: 24px;
+        padding: 18px 20px 20px;
+      }
+
+      .id-card-top {
+        padding-bottom: 10px;
+      }
+
+      .id-card-brand {
+        font-size: 20px;
+      }
+
+      .id-card-num {
+        font-size: 10.5px;
+      }
+
+      .id-card-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        padding-top: 12px;
+      }
+
+      .id-card-visual {
+        width: 140px;
+        height: 186px;
+        --cu: 0.60px;
+      }
+
+      .id-card-halo {
+        width: 142px;
+        height: 142px;
+      }
+
+      .id-card-info {
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .id-card-label {
+        font-size: 10px;
+      }
+
+      .id-card-title {
+        font-size: 40px;
+        line-height: 0.96;
+      }
+
+      .id-card-tagline {
+        font-size: 15px;
+        white-space: normal;
+      }
+
+      .id-card-desc {
+        font-size: 13.5px;
+        line-height: 1.45;
+      }
+
+      .id-card-pills {
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .id-card-pill {
+        font-size: 11.5px;
+        padding: 4px 10px;
+      }
+
+      .id-card-divider {
+        margin: 6px 0 2px;
+      }
+
+      .id-card-why-label {
+        font-size: 10px;
+      }
+
+      .id-card-why {
+        font-size: 13px;
+      }
+
+      .id-card-cta {
+        font-size: 14px;
+        padding: 9px 22px;
+        margin-top: 8px;
+      }
     }
 
     /* Reduced motion */
@@ -434,8 +932,25 @@
       .tab-underline,
       .ui a,
       .ui button,
-      .ui .sep {
+      .ui .sep,
+      .id-card,
+      .id-card-bottle {
         transition: none !important;
+      }
+      .id-card::after {
+        display: none !important;
+      }
+      .specialty-pair[data-pair="0"] .id-card-slot {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .specialty-pair[data-pair="1"] {
+        display: none !important;
+      }
+    }
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+      .specialty-pair[data-pair="0"] .id-card-slot:nth-child(2) {
+        display: none !important;
       }
     }
   </style>
@@ -480,10 +995,18 @@
     </div>
   </section>
 
-  <!-- 2. STRAWBERRY SECTION (pinned 300vh, cora.mp4 frame scrub) -->
+  <!-- 2. STRAWBERRY SECTION (pinned 300vh, coraex-1080p-sharp.mp4 frame scrub) -->
   <section class="strawberry-section" id="strawberry-section" aria-label="Strawberry">
     <div class="strawberry-stage">
-      <canvas id="cora-canvas"></canvas>
+      <canvas id="cora-canvas" width="1920" height="1080"></canvas>
+    </div>
+  </section>
+
+  <!-- 3. SPECIALTY DRINKS SECTION (pinned 200vh, ID cards) -->
+  <section class="specialty-section" id="specialty-section" aria-label="Specialty Drinks">
+    <div class="specialty-stage">
+      <h2 class="specialty-heading">Specialty Drinks</h2>
+      <div class="specialty-deck" id="specialty-deck"></div>
     </div>
   </section>
 
@@ -1064,134 +1587,29 @@
       }
 
       /* ============================================================
-         PART B: STRAWBERRY SECTION (pinned 300vh, cora.mp4 WebGL scrub)
-         cora.mp4 (848x478 native, 24 fps, 240 frames, 10.0s) has a dark
-         ruby/black studio backdrop (not green), so frames are uploaded at
-         full native resolution with LINEAR + CLAMP_TO_EDGE (no chroma key).
+         PART B: STRAWBERRY SECTION (pinned 300vh, coraex-1080p-sharp.mp4)
+         Native 1920x1080, 24 fps, 240 frames, non-green backdrop -> no key.
          ============================================================ */
       const strawberrySection = document.getElementById('strawberry-section');
-      const strawberryStageEl = strawberrySection.querySelector('.strawberry-stage');
       const coraCanvas = document.getElementById('cora-canvas');
+      const coraCtx = coraCanvas.getContext('2d', { alpha: false });
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-      const VIDEO_SRC = './cora.mp4';
-
-      const gl = coraCanvas.getContext('webgl', {
-        premultipliedAlpha: true,
-        alpha: false,
-        antialias: false,
-        preserveDrawingBuffer: true
-      });
-      const fallback2d = gl ? null : coraCanvas.getContext('2d', { alpha: false });
-
-      let glTex = null;
-      let uUvScaleLoc = null;
-      let glReady = false;
-
-      if (gl) {
-        const vsSrc = `
-          attribute vec2 p;
-          uniform vec2 uUvScale;
-          varying vec2 v;
-          void main() {
-            v = vec2(0.5 + (p.x * 0.5) * uUvScale.x, 0.5 - (p.y * 0.5) * uUvScale.y);
-            gl_Position = vec4(p, 0.0, 1.0);
-          }
-        `;
-        const fsSrc = `
-          precision mediump float;
-          uniform sampler2D T;
-          varying vec2 v;
-          void main() {
-            gl_FragColor = texture2D(T, v);
-          }
-        `;
-        const compile = (type, src) => {
-          const sh = gl.createShader(type);
-          gl.shaderSource(sh, src);
-          gl.compileShader(sh);
-          return sh;
-        };
-        const prog = gl.createProgram();
-        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-        gl.linkProgram(prog);
-        gl.useProgram(prog);
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const posLoc = gl.getAttribLocation(prog, 'p');
-        gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-        glTex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, glTex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.uniform1i(gl.getUniformLocation(prog, 'T'), 0);
-        uUvScaleLoc = gl.getUniformLocation(prog, 'uUvScale');
-        glReady = true;
-      }
+      const VIDEO_SRC = './coraex-1080p-sharp.mp4';
 
       let decodedFrames = [];
       let totalFrames = 0;
+      let sourceFps = 24;
       let targetP = 0;
       let currentP = 0;
       let lastDrawnIdx = -1;
-      let lastCanvasW = 0;
-      let lastCanvasH = 0;
       let wasInStrawberrySection = false;
 
-      function syncCanvasSize() {
-        const vw = strawberryStageEl.clientWidth || document.documentElement.clientWidth || window.innerWidth;
-        const vh = Math.max(1, stableH);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const cw = Math.round(vw * dpr);
-        const ch = Math.round(vh * dpr);
-        let resized = false;
-        if (cw > 0 && ch > 0 && (cw !== lastCanvasW || ch !== lastCanvasH)) {
-          coraCanvas.width = cw;
-          coraCanvas.height = ch;
-          if (glReady) gl.viewport(0, 0, cw, ch);
-          lastCanvasW = cw;
-          lastCanvasH = ch;
-          lastDrawnIdx = -1;
-          resized = true;
-        }
-        return { cw, ch, resized };
-      }
-
-      function drawFrameCover(bmp) {
-        const cw = coraCanvas.width;
-        const ch = coraCanvas.height;
-        if (!cw || !ch || !bmp) return;
-        const iw = bmp.width;
-        const ih = bmp.height;
-
-        if (glReady) {
-          const canvasAspect = cw / ch;
-          const vidAspect = iw / ih;
-          let uvScaleX = 1;
-          let uvScaleY = 1;
-          if (canvasAspect > vidAspect) {
-            uvScaleY = vidAspect / canvasAspect;
-          } else {
-            uvScaleX = canvasAspect / vidAspect;
-          }
-          gl.uniform2f(uUvScaleLoc, uvScaleX, uvScaleY);
-          gl.bindTexture(gl.TEXTURE_2D, glTex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        } else if (fallback2d) {
-          const scale = Math.max(cw / iw, ch / ih);
-          const dw = iw * scale;
-          const dh = ih * scale;
-          fallback2d.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
-        }
+      function drawFrame(bmp) {
+        if (!bmp || !coraCtx) return;
+        coraCtx.imageSmoothingEnabled = true;
+        coraCtx.imageSmoothingQuality = 'high';
+        coraCtx.drawImage(bmp, 0, 0, coraCanvas.width, coraCanvas.height);
       }
 
       // Lightweight ISO BMFF (MP4) reader for single-pass WebCodecs VideoDecoder
@@ -1384,6 +1802,15 @@
         totalFrames = count;
         decodedFrames = new Array(count).fill(null);
 
+        if (track.durationTicks > 0 && track.timescale > 0) {
+          sourceFps = count / (track.durationTicks / track.timescale);
+        }
+
+        if (track.width > 0 && track.height > 0) {
+          coraCanvas.width = track.width;
+          coraCanvas.height = track.height;
+        }
+
         // Map each presentation timestamp to its true display frame index (handles B-frames)
         const sortedPts = track.samples.map((s) => s.timestamp).sort((a, b) => a - b);
         const ptsToIdx = new Map();
@@ -1402,8 +1829,7 @@
             const p = createImageBitmap(videoFrame).then((bmp) => {
               decodedFrames[idx] = bmp;
               if (idx === 0 && lastDrawnIdx === -1) {
-                syncCanvasSize();
-                drawFrameCover(bmp);
+                drawFrame(bmp);
                 lastDrawnIdx = 0;
               }
             });
@@ -1424,6 +1850,9 @@
 
         const raw = new Uint8Array(buffer);
         for (let i = 0; i < count; i++) {
+          while (decoder.decodeQueueSize > 32) {
+            await new Promise((r) => setTimeout(r, 4));
+          }
           const s = track.samples[i];
           decoder.decode(new EncodedVideoChunk({
             type: s.isKey ? 'key' : 'delta',
@@ -1451,10 +1880,12 @@
         });
 
         const dur = video.duration;
-        const fps = 24;
+        const fps = sourceFps || 24;
         const count = Math.max(2, Math.round(dur * fps));
-        const outW = video.videoWidth || 848;
-        const outH = video.videoHeight || 478;
+        const outW = video.videoWidth || 1920;
+        const outH = video.videoHeight || 1080;
+        coraCanvas.width = outW;
+        coraCanvas.height = outH;
 
         const off = document.createElement('canvas');
         off.width = outW;
@@ -1480,8 +1911,7 @@
           const bmp = await createImageBitmap(off);
           decodedFrames[i] = bmp;
           if (i === 0 && lastDrawnIdx === -1) {
-            syncCanvasSize();
-            drawFrameCover(bmp);
+            drawFrame(bmp);
             lastDrawnIdx = 0;
           }
         }
@@ -1489,7 +1919,6 @@
       }
 
       async function initCoraVideo() {
-        syncCanvasSize();
         if (typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function') {
           try {
             await decodeWithWebCodecs();
@@ -1520,10 +1949,7 @@
       }
 
       window.addEventListener('scroll', computeTargetP, { passive: true });
-      window.addEventListener('resize', () => {
-        syncCanvasSize();
-        computeTargetP();
-      });
+      window.addEventListener('resize', computeTargetP);
       computeTargetP();
 
       window.addEventListener('wheel', (e) => {
@@ -1535,8 +1961,6 @@
       }, { passive: false });
 
       function updateStrawberrySection() {
-        syncCanvasSize();
-
         if (reducedMotionQuery.matches) {
           currentP = targetP;
         } else {
@@ -1560,7 +1984,7 @@
             }
           }
           if (bmp && drawIdx !== lastDrawnIdx) {
-            drawFrameCover(bmp);
+            drawFrame(bmp);
             lastDrawnIdx = drawIdx;
           }
         }
@@ -1569,6 +1993,343 @@
       }
 
       requestAnimationFrame(updateStrawberrySection);
+
+      /* ============================================================
+         PART C: SPECIALTY DRINKS SECTION (pinned 200vh, ID cards)
+         ============================================================ */
+      const SPECIALTY_CARDS = [
+        {
+          num: '01 / 04',
+          name: 'Berry',
+          light: '#DFD4F0',
+          bg: '#C2B0DC',
+          sheet: './berry-cora.png',
+          box: [233, 60, 598, 917],
+          tagline: 'Three berries, one deep and velvety sip.',
+          special: 'A deep-berry blend of three berries.',
+          ingredients: ['Blueberry', 'Raspberry', 'Blackberry'],
+          health: 'Rich in antioxidants and fibre.',
+          pair: 0,
+          side: 'left'
+        },
+        {
+          num: '02 / 04',
+          name: 'Kiwi',
+          light: '#D5EAB8',
+          bg: '#B4D58A',
+          sheet: './kiwi-cora.png',
+          box: [217, 90, 610, 874],
+          tagline: 'Bright, tangy and green, with a light tea finish.',
+          special: 'A bright, tangy green blend with a light tea note.',
+          ingredients: ['Kiwi', 'Apple', 'Lime', 'Green tea'],
+          health: 'A source of vitamin C.',
+          pair: 0,
+          side: 'right'
+        },
+        {
+          num: '03 / 04',
+          name: 'Banana',
+          light: '#FBF0C3',
+          bg: '#F3DA8A',
+          sheet: './banana-cora.png',
+          box: [194, 76, 579, 873],
+          tagline: 'Creamy, naturally sweet, no added sugar.',
+          special: 'A creamy, naturally sweet blend with no added sugar.',
+          ingredients: ['Banana', 'Natural yogurt', 'Honey'],
+          health: 'A source of potassium.',
+          pair: 1,
+          side: 'left'
+        },
+        {
+          num: '04 / 04',
+          name: 'Strawberry',
+          light: '#F9D2DD',
+          bg: '#F2AFC0',
+          sheet: './strawberry-cora.png',
+          box: [226, 88, 594, 887],
+          tagline: 'Fresh, fruity and made with real strawberries.',
+          special: 'A fresh, fruity blend with real strawberries.',
+          ingredients: ['Strawberry', 'Banana', 'Apple'],
+          health: 'A source of vitamin C.',
+          pair: 1,
+          side: 'right'
+        }
+      ];
+
+      const specialtySection = document.getElementById('specialty-section');
+      const specialtyDeck = document.getElementById('specialty-deck');
+      const specialtyPairEls = [];
+      const specialtyCardRefs = [];
+      const allCardSlots = [];
+      const phoneQuery = window.matchMedia('(max-width: 640px)');
+
+      function applyCardCrop(el, sheet, box, targetH) {
+        const [bx, by, bw, bh] = box;
+        const s = targetH / bh;
+        const targetW = bw * s;
+        const bgSize = 2048 * s;
+        const bgX = -bx * s;
+        const bgY = -by * s;
+
+        el.style.width = `calc(${targetW.toFixed(4)} * var(--cu))`;
+        el.style.height = `calc(${targetH.toFixed(4)} * var(--cu))`;
+        el.style.backgroundImage = `url("${sheet}")`;
+        el.style.backgroundSize = `calc(${bgSize.toFixed(4)} * var(--cu)) calc(${bgSize.toFixed(4)} * var(--cu))`;
+        el.style.backgroundPosition = `calc(${bgX.toFixed(4)} * var(--cu)) calc(${bgY.toFixed(4)} * var(--cu))`;
+        el.style.backgroundRepeat = 'no-repeat';
+      }
+
+      for (let p = 0; p < 2; p++) {
+        const pairEl = document.createElement('div');
+        pairEl.className = 'specialty-pair';
+        pairEl.dataset.pair = String(p);
+        const cardsInPair = SPECIALTY_CARDS.filter((c) => c.pair === p);
+        const refs = [];
+
+        cardsInPair.forEach((data) => {
+          const slot = document.createElement('div');
+          slot.className = 'id-card-slot';
+
+          const card = document.createElement('article');
+          card.className = 'id-card';
+          card.style.setProperty('--card-light', data.light);
+          card.style.setProperty('--card-bg', data.bg);
+
+          const top = document.createElement('div');
+          top.className = 'id-card-top';
+          const brand = document.createElement('span');
+          brand.className = 'id-card-brand';
+          brand.textContent = 'CORA';
+          const num = document.createElement('span');
+          num.className = 'id-card-num';
+          num.textContent = `Specialty ${data.num}`;
+          top.append(brand, num);
+
+          const body = document.createElement('div');
+          body.className = 'id-card-body';
+
+          const visual = document.createElement('div');
+          visual.className = 'id-card-visual';
+          const halo = document.createElement('div');
+          halo.className = 'id-card-halo';
+          halo.setAttribute('aria-hidden', 'true');
+          const bottle = document.createElement('div');
+          bottle.className = 'id-card-bottle';
+          bottle.setAttribute('role', 'img');
+          bottle.setAttribute('aria-label', `CORA ${data.name} smoothie bottle`);
+          applyCardCrop(bottle, data.sheet, data.box, 300);
+          visual.append(halo, bottle);
+
+          const info = document.createElement('div');
+          info.className = 'id-card-info';
+          const label = document.createElement('span');
+          label.className = 'id-card-label';
+          label.textContent = 'SPECIALTY';
+          const title = document.createElement('h3');
+          title.className = 'id-card-title';
+          title.textContent = data.name;
+
+          const tagline = document.createElement('p');
+          tagline.className = 'id-card-tagline';
+          tagline.textContent = data.tagline;
+
+          const desc = document.createElement('p');
+          desc.className = 'id-card-desc';
+          desc.textContent = data.special;
+
+          const pills = document.createElement('div');
+          pills.className = 'id-card-pills';
+          data.ingredients.forEach((item) => {
+            const chip = document.createElement('span');
+            chip.className = 'id-card-pill';
+            chip.textContent = item;
+            pills.appendChild(chip);
+          });
+
+          const divider = document.createElement('hr');
+          divider.className = 'id-card-divider';
+          divider.setAttribute('aria-hidden', 'true');
+
+          const whyLabel = document.createElement('span');
+          whyLabel.className = 'id-card-why-label';
+          whyLabel.textContent = "Why it's good for you";
+
+          const why = document.createElement('p');
+          why.className = 'id-card-why';
+          why.textContent = data.health;
+
+          const cta = document.createElement('a');
+          cta.href = '#shop';
+          cta.className = 'id-card-cta';
+          cta.textContent = 'Shop this flavour';
+
+          info.append(label, title, tagline, desc, pills, divider, whyLabel, why, cta);
+          body.append(visual, info);
+          card.append(top, body);
+          slot.appendChild(card);
+          pairEl.appendChild(slot);
+
+          const ref = { slot, card, side: data.side, sheenPlayed: false };
+          refs.push(ref);
+          allCardSlots.push(ref);
+        });
+
+        specialtyDeck.appendChild(pairEl);
+        specialtyPairEls.push(pairEl);
+        specialtyCardRefs.push(refs);
+      }
+
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      let specTargetP = 0;
+      let specCurrentP = 0;
+      let lastSpecP = -1;
+
+      function syncDesktopCu() {
+        if (window.innerWidth > 1100) {
+          const w = document.documentElement.clientWidth || window.innerWidth;
+          const fit = Math.max(0.5, (w - 32 - 48) / 1360);
+          specialtySection.style.setProperty('--cu', `${Math.min(currentU, fit).toFixed(4)}px`);
+        } else {
+          specialtySection.style.removeProperty('--cu');
+        }
+      }
+
+      function computeSpecialtyTargetP() {
+        syncDesktopCu();
+        const vh = Math.max(1, stableH);
+        const rect = specialtySection.getBoundingClientRect();
+        const sectionTop = rect.top + window.scrollY;
+        specTargetP = clamp((window.scrollY - sectionTop) / vh, 0, 1);
+      }
+
+      function setCardSheen(ref, alpha) {
+        if (alpha > 0.72 && !ref.sheenPlayed) {
+          ref.card.classList.add('is-sheen');
+          ref.sheenPlayed = true;
+        } else if (alpha < 0.05 && ref.sheenPlayed) {
+          ref.card.classList.remove('is-sheen');
+          ref.sheenPlayed = false;
+        }
+      }
+
+      function applySpecialtyState(p) {
+        if (reducedMotionQuery.matches) {
+          specialtyCardRefs[0].forEach(({ slot }) => {
+            slot.style.transform = 'translate3d(0, 0, 0)';
+            slot.style.opacity = '1';
+          });
+          specialtyPairEls[0].style.visibility = 'visible';
+          specialtyPairEls[1].style.visibility = 'hidden';
+          return;
+        }
+
+        // Phone: one card at a time across the pinned scroll (0-0.25, 0.25-0.50, 0.50-0.75, 0.75-1.00)
+        if (phoneQuery.matches) {
+          specialtyPairEls.forEach((pe) => { pe.style.visibility = 'visible'; });
+          allCardSlots.forEach((ref, i) => {
+            const start = i * 0.25;
+            const end = start + 0.25;
+            const enterDir = i % 2 === 0 ? -1 : 1;
+            const exitDir = -enterDir;
+            let shift = 1;
+            let dir = enterDir;
+            let alpha = 0;
+
+            if (p >= start - 0.02 && p <= end + 0.02) {
+              if (p < start + 0.09) {
+                const u = easeOutCubic(clamp((p - start) / 0.09, 0, 1));
+                shift = 1 - u;
+                dir = enterDir;
+                alpha = clamp(u * 1.4, 0, 1);
+              } else if (p <= end - 0.08 || i === 3) {
+                shift = 0;
+                alpha = 1;
+              } else {
+                const u = easeOutCubic(clamp((p - (end - 0.08)) / 0.08, 0, 1));
+                shift = u;
+                dir = exitDir;
+                alpha = 1 - u;
+              }
+            }
+
+            ref.slot.style.visibility = alpha > 0.005 ? 'visible' : 'hidden';
+            ref.slot.style.transform = `translate3d(${(dir * shift * 115).toFixed(3)}vw, 0, 0)`;
+            ref.slot.style.opacity = alpha.toFixed(4);
+            ref.slot.style.pointerEvents = alpha > 0.5 ? 'auto' : 'none';
+            setCardSheen(ref, alpha);
+          });
+          return;
+        }
+
+        // Desktop & Tablet: Berry (left) + Kiwi (right), then Banana (left) + Strawberry (right)
+        let p0Shift = 0;
+        let p0Alpha = 1;
+        if (p <= 0.40) {
+          const u = easeOutCubic(clamp(p / 0.40, 0, 1));
+          p0Shift = 1 - u;
+          p0Alpha = clamp(u * 1.4, 0, 1);
+        } else if (p < 0.50) {
+          p0Shift = 0;
+          p0Alpha = 1;
+        } else {
+          const u = easeOutCubic(clamp((p - 0.50) / 0.22, 0, 1));
+          p0Shift = u;
+          p0Alpha = 1 - u;
+        }
+
+        specialtyPairEls[0].style.visibility = p0Alpha > 0.005 ? 'visible' : 'hidden';
+        specialtyCardRefs[0].forEach((ref) => {
+          const dir = ref.side === 'left' ? -1 : 1;
+          ref.slot.style.visibility = '';
+          ref.slot.style.transform = `translate3d(${(dir * p0Shift * 115).toFixed(3)}vw, 0, 0)`;
+          ref.slot.style.opacity = p0Alpha.toFixed(4);
+          ref.slot.style.pointerEvents = p0Alpha > 0.5 ? 'auto' : 'none';
+          setCardSheen(ref, p0Alpha);
+        });
+
+        let p1Shift = 1;
+        let p1Alpha = 0;
+        if (p >= 0.66) {
+          const u = easeOutCubic(clamp((p - 0.66) / 0.30, 0, 1));
+          p1Shift = 1 - u;
+          p1Alpha = clamp(u * 1.4, 0, 1);
+        }
+
+        specialtyPairEls[1].style.visibility = p1Alpha > 0.005 ? 'visible' : 'hidden';
+        specialtyCardRefs[1].forEach((ref) => {
+          const dir = ref.side === 'left' ? -1 : 1;
+          ref.slot.style.visibility = '';
+          ref.slot.style.transform = `translate3d(${(dir * p1Shift * 115).toFixed(3)}vw, 0, 0)`;
+          ref.slot.style.opacity = p1Alpha.toFixed(4);
+          ref.slot.style.pointerEvents = p1Alpha > 0.5 ? 'auto' : 'none';
+          setCardSheen(ref, p1Alpha);
+        });
+      }
+
+      window.addEventListener('scroll', computeSpecialtyTargetP, { passive: true });
+      window.addEventListener('resize', computeSpecialtyTargetP);
+      computeSpecialtyTargetP();
+      specCurrentP = specTargetP;
+      applySpecialtyState(specCurrentP);
+      lastSpecP = specCurrentP;
+
+      function updateSpecialtySection() {
+        if (reducedMotionQuery.matches) {
+          specCurrentP = specTargetP;
+        } else {
+          specCurrentP += (specTargetP - specCurrentP) * 0.15;
+          if (Math.abs(specTargetP - specCurrentP) < 0.0002) {
+            specCurrentP = specTargetP;
+          }
+        }
+        if (Math.abs(specCurrentP - lastSpecP) > 0.0001) {
+          applySpecialtyState(specCurrentP);
+          lastSpecP = specCurrentP;
+        }
+        requestAnimationFrame(updateSpecialtySection);
+      }
+
+      requestAnimationFrame(updateSpecialtySection);
 
       /* ============================================================
          BOOT & EVENT WIRING
