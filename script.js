@@ -1374,8 +1374,10 @@
   const cartCloseBtn = document.getElementById('cart-close');
   const cartBody = document.getElementById('cart-body');
   const cartFooter = document.getElementById('cart-footer');
-  const cartSubtotalEl = document.getElementById('cart-subtotal');
+  const cartTotalEl = document.getElementById('cart-total');
+  const cartBottleCountEl = document.getElementById('cart-bottle-count');
   const cartBuyNow = document.getElementById('cart-buy-now');
+  const cartContinueBtn = document.getElementById('cart-continue');
 
   function loadCart() {
     try {
@@ -1419,8 +1421,11 @@
     if (cartPill) {
       cartPill.textContent = `Cart (${totalQty})`;
     }
-    if (cartSubtotalEl) {
-      cartSubtotalEl.textContent = `₹${totalAmt}`;
+    if (cartTotalEl) {
+      cartTotalEl.textContent = `₹${totalAmt}`;
+    }
+    if (cartBottleCountEl) {
+      cartBottleCountEl.textContent = totalQty === 1 ? '1 bottle' : `${totalQty} bottles`;
     }
     if (cartBuyNow) {
       cartBuyNow.href = buildWhatsAppUrl();
@@ -1595,6 +1600,9 @@
   }
   if (cartCloseBtn) {
     cartCloseBtn.addEventListener('click', closeCartDrawer);
+  }
+  if (cartContinueBtn) {
+    cartContinueBtn.addEventListener('click', closeCartDrawer);
   }
   if (cartBackdrop) {
     cartBackdrop.addEventListener('click', closeCartDrawer);
